@@ -1,0 +1,1933 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrintDesk Pro — Automated Print Shop POS & Job Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              dark: '#141414',
+              accent: '#E14B4B',
+              softPink: '#FDF2F2',
+              softGreen: '#EDF7F1',
+              teal: '#0F766E'
+            }
+          },
+          boxShadow: {
+            card: '0 10px 30px -5px rgba(0, 0, 0, 0.06)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .gcash-qr-zoom-crop {
+      object-fit: cover;
+      object-position: 50% 34.5%;
+      transform: scale(1.92);
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: crisp-edges;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
+    .animate-slide-up { animation: slideUp 0.25s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-white text-brand-dark font-sans antialiased pb-24">
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION BAR                                                    -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-gray-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-16 sm:h-20 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-brand-dark text-white flex items-center justify-center font-display font-black text-lg shadow-xs group-hover:scale-105 transition-transform">
+          P
+        </div>
+        <div>
+          <span class="font-display font-extrabold text-lg sm:text-xl tracking-tight text-brand-dark block leading-none">PrintDesk</span>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-brand-accent">Automated POS</span>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-3 sm:gap-6">
+        <a href="#features" class="hidden md:inline-block text-sm font-semibold text-gray-600 hover:text-brand-dark transition-colors">Features</a>
+        <button type="button" onclick="openGuideModal()" class="text-xs sm:text-sm font-semibold text-gray-600 hover:text-brand-dark transition-colors">
+          Seller Setup Guide
+        </button>
+        <button type="button" onclick="openDirectGcashTest()" class="hidden sm:inline-flex items-center gap-1.5 bg-[#0057E7] hover:bg-blue-700 text-white text-xs font-extrabold px-3.5 py-2.5 rounded-xl shadow-xs transition-colors">
+          <span class="w-4 h-4 rounded-full bg-white text-[#0057E7] font-black text-[10px] flex items-center justify-center">G</span>
+          <span>Test ₱1 QR</span>
+        </button>
+        <button type="button" onclick="openCheckoutModal()" class="bg-brand-dark hover:bg-neutral-800 text-white text-xs sm:text-sm font-bold px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl shadow-xs transition-all active:scale-[0.98]">
+          Get PrintDesk Pro
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN HERO SPLIT LAYOUT                                                -->
+  <!-- ===================================================================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-8 sm:pt-12">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+
+      <!-- =================================================================== -->
+      <!-- LEFT COLUMN: HEADLINE, 4 FEATURE ICONS, INSTANT PILL & APP MOCKUP   -->
+      <!-- =================================================================== -->
+      <div class="lg:col-span-6 flex flex-col items-center text-center">
+        <div class="inline-flex items-center gap-1.5 text-xs font-extrabold tracking-tight text-brand-dark mb-3">
+          <span>printdesk</span>
+          <span class="px-1.5 py-0.5 rounded bg-brand-accent text-white text-[10px] font-black">PRO</span>
+        </div>
+
+        <h2 class="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-brand-dark leading-tight mb-6">
+          The Complete <span class="text-brand-accent">Shop POS</span>
+        </h2>
+
+        <!-- 4 Feature Highlight Columns -->
+        <div class="grid grid-cols-4 gap-2 sm:gap-4 w-full max-w-lg mb-6 divide-x divide-gray-200">
+          <!-- Item 1 -->
+          <div class="px-2 flex flex-col items-center">
+            <div class="w-9 h-9 rounded-lg border-2 border-brand-accent/80 flex items-center justify-center text-brand-accent mb-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <span class="text-[11px] sm:text-xs font-semibold text-gray-700 leading-snug">Instant Job<br/>Quoting</span>
+          </div>
+          <!-- Item 2 -->
+          <div class="px-2 flex flex-col items-center">
+            <div class="w-9 h-9 rounded-lg border-2 border-brand-accent/80 flex items-center justify-center text-brand-accent mb-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+            </div>
+            <span class="text-[11px] sm:text-xs font-semibold text-gray-700 leading-snug">Paper &amp; Ink<br/>Inventory</span>
+          </div>
+          <!-- Item 3 -->
+          <div class="px-2 flex flex-col items-center">
+            <div class="w-9 h-9 rounded-lg border-2 border-brand-accent/80 flex items-center justify-center text-brand-accent mb-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            </div>
+            <span class="text-[11px] sm:text-xs font-semibold text-gray-700 leading-snug">User-friendly<br/>Dashboard</span>
+          </div>
+          <!-- Item 4 -->
+          <div class="px-2 flex flex-col items-center">
+            <div class="w-9 h-9 rounded-lg border-2 border-brand-accent/80 flex items-center justify-center text-brand-accent mb-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"/></svg>
+            </div>
+            <span class="text-[11px] sm:text-xs font-semibold text-gray-700 leading-snug">Monthly Sales<br/>Overview</span>
+          </div>
+        </div>
+
+        <!-- Coral Red "Instant Download" Pill Badge -->
+        <div class="inline-flex items-center gap-2 bg-brand-accent text-white text-xs sm:text-sm font-bold px-5 py-2 rounded-full shadow-sm mb-7">
+          <span class="w-4 h-4 rounded-full bg-white/20 flex items-center justify-center">
+            <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </span>
+          <span>Instant Download &amp; License Key</span>
+        </div>
+
+        <!-- Realistic Laptop Mockup with Dark-Mode Analytics Dashboard + Floating App Badge -->
+        <div class="relative w-full max-w-md mx-auto pt-2 pb-4">
+          <!-- Laptop Screen Frame -->
+          <div class="relative mx-auto w-[90%] bg-[#14151A] rounded-t-2xl p-2.5 sm:p-3 border-[3px] border-zinc-800 shadow-2xl">
+            <!-- Webcam dot -->
+            <div class="w-1.5 h-1.5 rounded-full bg-zinc-600 mx-auto mb-2"></div>
+
+            <!-- Dark UI Dashboard Screen -->
+            <div class="bg-[#1C1E26] rounded-lg p-3 text-left text-white overflow-hidden border border-white/5">
+              <!-- Top Dashboard Header -->
+              <div class="flex items-center justify-between border-b border-white/10 pb-2 mb-2.5">
+                <div>
+                  <div class="text-[11px] font-bold text-white">PrintDesk POS v3.4</div>
+                  <div class="text-[9px] text-zinc-400">Live Shop Analytics • Metro Manila</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold">₱48,920 Today</span>
+                  <span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[9px] font-bold">94% Margin</span>
+                </div>
+              </div>
+
+              <!-- Mini Progress Bars Row -->
+              <div class="grid grid-cols-3 gap-2 mb-3">
+                <div class="bg-white/5 rounded p-1.5">
+                  <div class="text-[8px] text-zinc-400">Active Print Jobs</div>
+                  <div class="text-xs font-extrabold text-sky-400 mt-0.5">28 Orders</div>
+                  <div class="w-full bg-zinc-700 h-1 rounded-full mt-1"><div class="bg-sky-400 h-1 rounded-full w-4/5"></div></div>
+                </div>
+                <div class="bg-white/5 rounded p-1.5">
+                  <div class="text-[8px] text-zinc-400">Tarpaulin &amp; Stickers</div>
+                  <div class="text-xs font-extrabold text-rose-400 mt-0.5">₱31,400</div>
+                  <div class="w-full bg-zinc-700 h-1 rounded-full mt-1"><div class="bg-rose-400 h-1 rounded-full w-3/4"></div></div>
+                </div>
+                <div class="bg-white/5 rounded p-1.5">
+                  <div class="text-[8px] text-zinc-400">Auto-Quotes Sent</div>
+                  <div class="text-xs font-extrabold text-emerald-400 mt-0.5">142 Clients</div>
+                  <div class="w-full bg-zinc-700 h-1 rounded-full mt-1"><div class="bg-emerald-400 h-1 rounded-full w-11/12"></div></div>
+                </div>
+              </div>
+
+              <!-- Matrix / Revenue Visualization Grid -->
+              <div class="grid grid-cols-12 gap-1.5 items-end h-20 bg-black/25 rounded-md p-2 mb-2">
+                <div class="col-span-8 h-full flex items-end gap-1">
+                  <div class="flex-1 bg-indigo-500/80 rounded-t h-[45%]"></div>
+                  <div class="flex-1 bg-indigo-500/80 rounded-t h-[65%]"></div>
+                  <div class="flex-1 bg-sky-400/90 rounded-t h-[55%]"></div>
+                  <div class="flex-1 bg-sky-400/90 rounded-t h-[85%]"></div>
+                  <div class="flex-1 bg-teal-400/90 rounded-t h-[70%]"></div>
+                  <div class="flex-1 bg-rose-400/90 rounded-t h-[95%]"></div>
+                  <div class="flex-1 bg-amber-400/90 rounded-t h-[80%]"></div>
+                  <div class="flex-1 bg-emerald-400/90 rounded-t h-[100%]"></div>
+                </div>
+                <div class="col-span-4 h-full flex flex-col justify-between pl-1 border-l border-white/10 text-[8px]">
+                  <div class="flex justify-between text-zinc-300"><span>Digital</span><span class="text-emerald-400 font-bold">+42%</span></div>
+                  <div class="flex justify-between text-zinc-300"><span>Offset</span><span class="text-sky-400 font-bold">+28%</span></div>
+                  <div class="flex justify-between text-zinc-300"><span>Merch</span><span class="text-rose-400 font-bold">+64%</span></div>
+                  <div class="flex justify-between text-zinc-300"><span>Rush</span><span class="text-amber-400 font-bold">+51%</span></div>
+                </div>
+              </div>
+
+              <!-- Bottom Status Strip -->
+              <div class="flex items-center justify-between text-[8px] text-zinc-400 pt-1">
+                <span>Windows 10/11 &amp; macOS Offline-Ready</span>
+                <span class="text-emerald-400 font-semibold">● Auto-Backup Active</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Laptop Metallic Base -->
+          <div class="relative mx-auto w-full h-3.5 bg-gradient-to-b from-zinc-200 to-zinc-400 rounded-b-xl shadow-md">
+            <div class="w-16 h-1 bg-zinc-500/50 rounded-full mx-auto"></div>
+          </div>
+
+          <!-- Floating Right App File Card (Matches Google Sheets Green Card in Reference) -->
+          <div class="hidden sm:flex flex-col items-center justify-center w-20 h-24 bg-white rounded-2xl shadow-xl border border-gray-100 absolute right-0 top-1/2 -translate-y-1/2 translate-x-2">
+            <div class="w-11 h-14 rounded-lg bg-emerald-600 flex flex-col items-center justify-center text-white shadow-sm relative">
+              <div class="w-5 h-5 border-2 border-white/90 rounded-xs grid grid-cols-2 gap-0.5 p-0.5">
+                <span class="bg-white/90"></span><span class="bg-white/90"></span>
+                <span class="bg-white/90"></span><span class="bg-white/90"></span>
+              </div>
+              <span class="text-[8px] font-extrabold tracking-wider mt-1">APP</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- RIGHT COLUMN: BUY BOX, E-WALLET BADGES, SOCIAL PROOF & FAQ          -->
+      <!-- =================================================================== -->
+      <div class="lg:col-span-6 flex flex-col">
+
+        <!-- Product Main Title -->
+        <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-brand-dark">
+          PrintDesk Pro — Business POS
+        </h1>
+
+        <!-- 5-Star Rating Row -->
+        <div class="flex items-center gap-2 mt-2.5">
+          <div class="flex items-center text-amber-400" aria-label="5 out of 5 stars">
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+            <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+          </div>
+          <span class="text-sm font-medium text-gray-600">(1,480+ PH Business Owners)</span>
+        </div>
+
+        <!-- 3 Pastel Feature Pills (Exact Reference Style) -->
+        <div class="flex flex-wrap items-center gap-2 mt-4">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-100">
+            <span class="text-brand-accent">⚡</span> Instant auto-delivery
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-100">
+            <span class="text-brand-accent">∞</span> Buy once, own forever
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+            <span>🇵🇭</span> Zero manual chat needed
+          </span>
+        </div>
+
+        <!-- Dark Urgency Flash Sale Banner with Live Ticking Countdown -->
+        <div class="mt-5 bg-brand-dark text-white rounded-xl py-2.5 px-4 text-center shadow-xs">
+          <p class="text-xs sm:text-[13px] font-extrabold tracking-wide uppercase flex items-center justify-center gap-2">
+            <span>₱1 TEST LAUNCH — OFFER ENDS IN <span id="countdown-timer" class="tabular-nums text-amber-300">12:49:54</span></span>
+            <span>⏰</span>
+          </p>
+        </div>
+
+        <!-- Selected Product Price Box (Bordered Card Matching Reference) -->
+        <div class="mt-3.5 border-2 border-brand-dark rounded-2xl p-4 sm:p-5 flex items-center justify-between bg-white shadow-xs">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="font-display font-extrabold text-base sm:text-lg text-brand-dark">PrintDesk Pro License</span>
+            <span class="bg-brand-accent text-white text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full">
+              ONE-TIME PAYMENT
+            </span>
+          </div>
+          <div class="text-right">
+            <span class="font-display font-black text-xl sm:text-2xl text-brand-dark">₱1</span>
+          </div>
+        </div>
+
+        <!-- Full-Width Dark Primary CTA + Direct GCash QR Test Button -->
+        <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <button type="button" onclick="openCheckoutModal()" class="sm:col-span-7 bg-brand-dark hover:bg-neutral-800 text-white font-extrabold text-sm tracking-wider uppercase py-4 px-5 rounded-xl shadow-lg hover:shadow-xl transition-all active:scale-[0.99] flex items-center justify-center gap-2">
+            <span>GET INSTANT ACCESS</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+          </button>
+          <button type="button" onclick="openDirectGcashTest()" class="sm:col-span-5 bg-[#0057E7] hover:bg-blue-700 text-white font-extrabold text-xs sm:text-sm tracking-wide uppercase py-4 px-4 rounded-xl shadow-md hover:shadow-lg transition-all active:scale-[0.99] flex items-center justify-center gap-1.5">
+            <span class="w-5 h-5 rounded-full bg-white text-[#0057E7] font-black text-xs inline-flex items-center justify-center">G</span>
+            <span>Test GCash QR Now</span>
+          </button>
+        </div>
+
+        <!-- Payment Method Badges (GCash, Maya, GoTyme Bank, QRPh) -->
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <!-- GCash Badge -->
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#0057E7] text-white text-xs font-extrabold shadow-2xs">
+            <span class="w-3.5 h-3.5 rounded-full bg-white text-[#0057E7] font-black text-[10px] flex items-center justify-center">G</span>
+            GCash
+          </span>
+          <!-- Maya Badge -->
+        <!-- Payment Method Badges (GCash & Maya Personal QR Auto-Sell) -->
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <!-- GCash Badge -->
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#0057E7] text-white text-xs font-extrabold shadow-2xs">
+            <span class="w-4 h-4 rounded-full bg-white text-[#0057E7] font-black text-[10px] flex items-center justify-center">G</span>
+            GCash QR
+          </span>
+          <!-- Maya Badge -->
+          <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md bg-[#111827] text-emerald-400 text-xs font-extrabold shadow-2xs border border-gray-800">
+            <span class="w-4 h-4 rounded-full bg-emerald-400 text-gray-950 font-black text-[10px] flex items-center justify-center">M</span>
+            Maya QR
+          </span>
+          <!-- Instant Auto-Unlock Badge -->
+          <span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
+            ⚡ Auto-Download on Scan
+          </span>
+        </div>
+
+        <!-- Customer Count Social Proof Line -->
+        <div class="mt-5 flex items-center gap-2 text-sm text-gray-800">
+          <span class="w-5 h-5 rounded-full border border-brand-accent text-brand-accent inline-flex items-center justify-center shrink-0">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </span>
+          <span><strong>1,480+ business owners</strong> running automated operations</span>
+        </div>
+
+        <!-- Rotating Customer Testimonial Box with Carousel Dots (Matches Reference) -->
+        <div class="mt-4 bg-gray-50/90 border border-gray-100 rounded-2xl p-4 sm:p-5">
+          <div id="testimonial-container" class="flex items-start gap-3.5 transition-opacity duration-300">
+            <div id="testimonial-avatar" class="w-11 h-11 rounded-full bg-gradient-to-tr from-sky-600 to-teal-500 text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-xs">
+              MR
+            </div>
+            <div class="flex-1">
+              <p id="testimonial-quote" class="text-xs sm:text-sm text-gray-700 leading-relaxed">
+                "Paid via GCash at 11 PM and got my installer and license key in 5 seconds—no waiting for replies. Saved my print shop 3 hours of quoting every day."
+              </p>
+              <div class="flex items-center gap-2 mt-2">
+                <span id="testimonial-author" class="text-xs font-bold text-gray-900">Marco R. • Quezon City</span>
+                <span class="text-amber-400 text-xs tracking-tighter">★★★★★</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pagination Dots -->
+          <div class="flex items-center justify-center gap-2 mt-3.5">
+            <button type="button" onclick="setTestimonial(0)" aria-label="Review 1" class="testimonial-dot w-2 h-2 rounded-full bg-brand-dark transition-all"></button>
+            <button type="button" onclick="setTestimonial(1)" aria-label="Review 2" class="testimonial-dot w-2 h-2 rounded-full bg-gray-300 hover:bg-gray-400 transition-all"></button>
+            <button type="button" onclick="setTestimonial(2)" aria-label="Review 3" class="testimonial-dot w-2 h-2 rounded-full bg-gray-300 hover:bg-gray-400 transition-all"></button>
+          </div>
+        </div>
+
+        <!-- Interactive FAQ Accordion Stack (Matches Bottom Right of Reference) -->
+        <div class="mt-5 space-y-2.5" id="faq-section">
+          <!-- FAQ 1 -->
+          <div class="border border-gray-200 rounded-xl bg-white overflow-hidden">
+            <button type="button" onclick="toggleFaq(0)" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 hover:bg-gray-50/70 transition-colors">
+              <span class="text-xs sm:text-sm font-bold text-brand-dark">How does the download link unlock automatically after scanning GCash or Maya?</span>
+              <span id="faq-icon-0" class="w-6 h-6 rounded-full bg-rose-50 text-brand-accent flex items-center justify-center font-bold text-sm shrink-0">+</span>
+            </button>
+            <div id="faq-body-0" class="hidden px-4 pb-4 text-xs sm:text-sm text-gray-600 leading-relaxed border-t border-gray-100 pt-3">
+              When you open checkout, you get a unique exact centavo amount (for example <strong>₱1.07</strong>) to send via your GCash or Maya app. The instant our phone receives the official GCash/Maya SMS notification, our automated listener verifies your exact amount and reveals your direct download link + license key within 3 seconds!
+            </div>
+          </div>
+
+          <!-- FAQ 2 -->
+          <div class="border border-gray-200 rounded-xl bg-white overflow-hidden">
+            <button type="button" onclick="toggleFaq(1)" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 hover:bg-gray-50/70 transition-colors">
+              <span class="text-xs sm:text-sm font-bold text-brand-dark">Can I pay using either GCash or Maya?</span>
+              <span id="faq-icon-1" class="w-6 h-6 rounded-full bg-rose-50 text-brand-accent flex items-center justify-center font-bold text-sm shrink-0">+</span>
+            </button>
+            <div id="faq-body-1" class="hidden px-4 pb-4 text-xs sm:text-sm text-gray-600 leading-relaxed border-t border-gray-100 pt-3">
+              Yes! Choose either <strong>GCash QR</strong> or <strong>Maya QR</strong> at checkout, scan with your phone, and your download link unlocks automatically.
+            </div>
+          </div>
+
+          <!-- FAQ 3 -->
+          <div class="border border-gray-200 rounded-xl bg-white overflow-hidden">
+            <button type="button" onclick="toggleFaq(2)" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 hover:bg-gray-50/70 transition-colors">
+              <span class="text-xs sm:text-sm font-bold text-brand-dark">Does it work offline in my shop or store?</span>
+              <span id="faq-icon-2" class="w-6 h-6 rounded-full bg-rose-50 text-brand-accent flex items-center justify-center font-bold text-sm shrink-0">+</span>
+            </button>
+            <div id="faq-body-2" class="hidden px-4 pb-4 text-xs sm:text-sm text-gray-600 leading-relaxed border-t border-gray-100 pt-3">
+              Yes! Once activated with your license key, PrintDesk Pro runs 100% offline on your store PC or laptop and syncs backups whenever internet is available.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- AUTOMATION ARCHITECTURE & FEATURES SECTION (Below the Fold)           -->
+    <!-- ===================================================================== -->
+    <section id="features" class="mt-20 pt-14 border-t border-gray-100">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-xs font-extrabold uppercase tracking-widest text-brand-accent">Built For Busy Business Owners</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-brand-dark mt-2">
+          Everything You Need to Run &amp; Scale Your Shop
+        </h2>
+        <p class="text-sm text-gray-600 mt-2">
+          Designed for print shops, retail stores, and service businesses in the Philippines.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="p-6 rounded-2xl border border-gray-100 bg-gray-50/50 hover:bg-white hover:shadow-card transition-all">
+          <div class="w-11 h-11 rounded-xl bg-rose-100 text-brand-accent flex items-center justify-center font-extrabold text-lg mb-4">01</div>
+          <h3 class="font-display font-bold text-lg text-brand-dark">Instant Cost &amp; Price Calculator</h3>
+          <p class="text-xs sm:text-sm text-gray-600 mt-2 leading-relaxed">
+            Automatically compute material sq.ft, ink usage, wastage, and bulk tier discounts in seconds so staff never underprice a job.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-2xl border border-gray-100 bg-gray-50/50 hover:bg-white hover:shadow-card transition-all">
+          <div class="w-11 h-11 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-extrabold text-lg mb-4">02</div>
+          <h3 class="font-display font-bold text-lg text-brand-dark">Job Order &amp; Production Tracker</h3>
+          <p class="text-xs sm:text-sm text-gray-600 mt-2 leading-relaxed">
+            Track every order from Layout → Printing → Cutting → Ready for Pickup with clear customer balances and official receipts.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-2xl border border-gray-100 bg-gray-50/50 hover:bg-white hover:shadow-card transition-all">
+          <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-lg mb-4">03</div>
+          <h3 class="font-display font-bold text-lg text-brand-dark">100% Hands-Free GCash &amp; Maya QR Delivery</h3>
+          <p class="text-xs sm:text-sm text-gray-600 mt-2 leading-relaxed">
+            Buyers scan your personal GCash or Maya QR code with a unique centavo tag. Our Android SMS/notification webhook detects the payment in seconds and unlocks the download link automatically.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- INTERACTIVE AUTOMATION DEMO SECTION ("HOW ZERO-TOUCH CHECKOUT WORKS") -->
+    <!-- ===================================================================== -->
+    <section id="how-it-works" class="mt-16 bg-zinc-950 text-white rounded-3xl p-6 sm:p-10 lg:p-12">
+      <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 mb-8">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-bold mb-2">
+            Option A • Personal QR + Android SMS Webhook
+          </span>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold">
+            How Your Digital Product Sells Itself 24/7
+          </h2>
+        </div>
+        <button type="button" onclick="openDirectGcashTest()" class="bg-brand-accent hover:bg-rose-600 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-xl transition-colors shrink-0">
+          Test Live ₱1 QR Auto-Unlock →
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white/5 border border-white/10 rounded-2xl p-5">
+          <div class="text-xs font-extrabold text-sky-400 uppercase mb-1">Step 1 • Unique Amount</div>
+          <div class="font-bold text-base mb-1.5">Assigns Exact Centavos</div>
+          <p class="text-xs text-zinc-400 leading-relaxed">Website generates a unique exact amount (e.g., ₱1.07) so every buyer's payment is 100% identifiable.</p>
+        </div>
+        <div class="bg-white/5 border border-white/10 rounded-2xl p-5">
+          <div class="text-xs font-extrabold text-amber-400 uppercase mb-1">Step 2 • QR Scan</div>
+          <div class="font-bold text-base mb-1.5">Scans GCash or Maya QR</div>
+          <p class="text-xs text-zinc-400 leading-relaxed">Buyer scans your personal GCash or Maya QR code right on the screen and sends the exact amount.</p>
+        </div>
+        <div class="bg-white/5 border border-white/10 rounded-2xl p-5">
+          <div class="text-xs font-extrabold text-emerald-400 uppercase mb-1">Step 3 • Phone Listener</div>
+          <div class="font-bold text-base mb-1.5">MacroDroid Pings Site</div>
+          <p class="text-xs text-zinc-400 leading-relaxed">Your Android phone reads the official GCash/Maya SMS notification and triggers your website webhook in 2s.</p>
+        </div>
+        <div class="bg-white/5 border border-white/10 rounded-2xl p-5">
+          <div class="text-xs font-extrabold text-rose-400 uppercase mb-1">Step 4 • Auto-Unlock</div>
+          <div class="font-bold text-base mb-1.5">Download Link Appears</div>
+          <p class="text-xs text-zinc-400 leading-relaxed">The buyer's screen immediately reveals the direct download button and unique license key.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- STICKY BOTTOM CHECKOUT BAR (Exact Match to Reference Bottom Bar)      -->
+  <!-- ===================================================================== -->
+  <div class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-gray-200 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <div>
+        <div class="font-display font-extrabold text-sm sm:text-base text-brand-dark leading-tight">
+          PrintDesk Pro — Business POS
+        </div>
+        <div class="flex items-center gap-2 text-xs text-gray-500 mt-0.5">
+          <span class="font-extrabold text-brand-dark">₱1</span>
+          <span>One-time payment • Scan GCash or Maya QR</span>
+        </div>
+      </div>
+      <button type="button" onclick="openCheckoutModal()" class="bg-brand-dark hover:bg-neutral-800 text-white text-xs sm:text-sm font-extrabold px-5 sm:px-7 py-3 sm:py-3.5 rounded-xl shadow-md transition-all active:scale-[0.98] shrink-0">
+        Scan GCash / Maya QR →
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- AUTOMATED E-WALLET CHECKOUT MODAL (GCash & Maya Personal QR Flow)     -->
+  <!-- ===================================================================== -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-gray-100 overflow-hidden animate-slide-up max-h-[92vh] overflow-y-auto">
+
+      <!-- Modal Top Header -->
+      <div class="px-6 py-4 bg-gray-50 border-b border-gray-100 flex items-center justify-between sticky top-0 z-10">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-gray-700">Automated QR Scan Checkout</span>
+        </div>
+        <button type="button" onclick="closeCheckoutModal()" class="w-8 h-8 rounded-full hover:bg-gray-200 flex items-center justify-center text-gray-500 font-bold" aria-label="Close modal">✕</button>
+      </div>
+
+      <!-- Step Progress Indicator -->
+      <div class="px-6 pt-4">
+        <div class="grid grid-cols-3 gap-2 text-[11px] font-bold text-center">
+          <div id="step-pill-1" class="py-1.5 rounded-lg bg-brand-dark text-white">1. Choose QR</div>
+          <div id="step-pill-2" class="py-1.5 rounded-lg bg-gray-100 text-gray-400">2. Scan &amp; Pay</div>
+          <div id="step-pill-3" class="py-1.5 rounded-lg bg-gray-100 text-gray-400">3. Download Link</div>
+        </div>
+      </div>
+
+      <!-- Modal Content Body -->
+      <div class="p-6">
+
+        <!-- STEP 1: EMAIL + CHOOSE GCASH OR MAYA QR -->
+        <div id="checkout-step-1">
+          <div class="flex items-center justify-between bg-rose-50/70 border border-rose-100 rounded-2xl p-3.5 mb-4">
+            <div>
+              <div class="text-xs font-bold text-gray-500">Digital Product</div>
+              <div class="font-display font-extrabold text-sm text-brand-dark">PrintDesk Pro (Lifetime License)</div>
+            </div>
+            <div class="text-right">
+              <span class="font-display font-black text-xl text-brand-dark">₱1.00</span>
+              <div class="text-[10px] font-semibold text-emerald-700">+ unique centavo ID</div>
+            </div>
+          </div>
+
+          <label class="block text-xs font-bold text-gray-700 mb-1" for="buyer-name">Your Name or Business Name</label>
+          <input id="buyer-name" type="text" placeholder="e.g. Santos Digital Printing" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-dark mb-3" />
+
+          <label class="block text-xs font-bold text-gray-700 mb-1" for="buyer-email">Delivery Email (Backup download link sent here)</label>
+          <input id="buyer-email" type="email" placeholder="owner@yourbusiness.ph" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-dark mb-4" />
+
+          <div class="text-xs font-bold text-gray-700 mb-2">Select Which QR Code You Will Scan:</div>
+          <div class="grid grid-cols-2 gap-2.5 mb-5">
+            <!-- GCash QR Option -->
+            <button
+              type="button"
+              id="wallet-btn-GCash"
+              onclick="selectWallet('GCash')"
+              class="wallet-option border-2 border-[#0057E7] bg-blue-50/60 rounded-xl p-3 text-left transition-all flex items-center gap-2.5"
+            >
+              <span class="w-8 h-8 rounded-full bg-[#0057E7] text-white font-black text-sm flex items-center justify-center shrink-0">G</span>
+              <div>
+                <div class="text-xs sm:text-sm font-extrabold text-gray-900">GCash QR</div>
+                <div class="text-[10px] font-semibold text-[#0057E7]">Scan via GCash</div>
+              </div>
+            </button>
+
+            <!-- Maya QR Option -->
+            <button
+              type="button"
+              id="wallet-btn-Maya"
+              onclick="selectWallet('Maya')"
+              class="wallet-option border-2 border-gray-200 hover:border-emerald-500 rounded-xl p-3 text-left transition-all flex items-center gap-2.5"
+            >
+              <span class="w-8 h-8 rounded-full bg-gray-900 text-emerald-400 font-black text-sm flex items-center justify-center shrink-0">M</span>
+              <div>
+                <div class="text-xs sm:text-sm font-extrabold text-gray-900">Maya QR</div>
+                <div class="text-[10px] font-semibold text-emerald-700">Scan via Maya</div>
+              </div>
+            </button>
+          </div>
+
+          <p id="checkout-error" class="hidden text-xs font-semibold text-rose-600 mb-3">Please enter a valid email address so we can send your automated download link.</p>
+
+          <button type="button" onclick="proceedToQrPayment()" class="w-full bg-brand-dark hover:bg-neutral-800 text-white font-extrabold text-sm py-3.5 rounded-xl shadow-md transition-all">
+            Show Scannable QR Code →
+          </button>
+        </div>
+
+        <!-- STEP 2: SCAN PERSONAL GCASH OR MAYA QR CODE -->
+        <div id="checkout-step-2" class="hidden text-center">
+          <div class="flex items-center justify-center gap-2 mb-3">
+            <button
+              type="button"
+              id="tab-qr-gcash"
+              onclick="switchStep2Wallet('GCash')"
+              class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#0057E7] text-white shadow-xs transition-all"
+            >
+              GCash QR
+            </button>
+            <button
+              type="button"
+              id="tab-qr-maya"
+              onclick="switchStep2Wallet('Maya')"
+              class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all"
+            >
+              Maya QR
+            </button>
+          </div>
+
+          <!-- GCASH SPECIFIC QR CARD -->
+          <div id="gcash-qr-container" class="bg-[#0057E7] text-white rounded-2xl p-4 sm:p-5 w-full max-w-md mx-auto shadow-xl border border-blue-400/30">
+            <!-- Top Row: GCash Logo & Badge -->
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-1.5">
+                <span class="w-6 h-6 rounded-full bg-white text-[#0057E7] font-black text-sm flex items-center justify-center">G</span>
+                <span class="font-extrabold text-base tracking-tight">GCash</span>
+              </div>
+              <span class="text-[9px] font-extrabold uppercase tracking-wider bg-white/15 px-2 py-0.5 rounded-full border border-white/25">
+                INSTAPAY • AUTO-DETECT
+              </span>
+            </div>
+
+            <!-- Account Name & Mobile Number -->
+            <div class="mb-3">
+              <div id="gcash-account-name-display" class="font-black text-lg tracking-wide leading-tight">AG**S G.</div>
+              <div id="gcash-account-number-display" class="font-bold text-xs text-blue-100 tracking-wider mt-0.5">0998 377 ••••</div>
+            </div>
+
+            <!-- MODE A (DEFAULT): LARGE HIGH-CONTRAST QR SQUARE WITH QUIET-ZONE MARGIN -->
+            <div id="gcash-qr-zoom-wrapper" class="bg-white p-4 rounded-2xl shadow-xl mx-auto w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center border-4 border-white">
+              <div class="w-full h-full overflow-hidden rounded-lg relative flex items-center justify-center bg-white">
+                <img
+                  id="gcash-qr-img-zoom"
+                  src="f8ab9d0d-4640-43dd-b530-1a2458310b52.jfif"
+                  alt="Scannable GCash InstaPay QR Code"
+                  class="w-full h-full gcash-qr-zoom-crop select-none"
+                />
+                <div id="gcash-generated-qr-box" class="hidden w-full h-full flex items-center justify-center p-2 bg-white"></div>
+              </div>
+            </div>
+
+            <!-- MODE B (TOGGLE): FULL ORIGINAL BLUE GCASH CARD IMAGE -->
+            <div id="gcash-qr-full-wrapper" class="hidden mx-auto w-72 sm:w-80 rounded-2xl overflow-hidden shadow-lg border-2 border-white/30 bg-[#0057E7]">
+              <img
+                id="gcash-qr-img-full"
+                src="f8ab9d0d-4640-43dd-b530-1a2458310b52.jfif"
+                alt="Full GCash InstaPay Card"
+                class="w-full h-auto object-contain mx-auto block"
+              />
+            </div>
+
+            <!-- View Mode Toggle, Upload QR & Download QR Controls -->
+            <div class="mt-3.5 flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                id="toggle-qr-view-btn"
+                onclick="toggleGcashQrView()"
+                class="bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg border border-white/25 transition-colors"
+              >
+                Show Full Card
+              </button>
+              <button
+                type="button"
+                onclick="openFullscreenQrOverlay()"
+                class="bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg border border-white/25 transition-colors"
+              >
+                🔍 Enlarge
+              </button>
+              <label
+                for="custom-gcash-qr-upload"
+                class="cursor-pointer bg-white hover:bg-blue-50 text-[#0057E7] text-[11px] font-extrabold px-3 py-1.5 rounded-lg shadow-xs transition-colors"
+              >
+                Change QR
+              </label>
+              <input
+                type="file"
+                id="custom-gcash-qr-upload"
+                accept="image/*"
+                class="hidden"
+                onchange="handleCustomGcashQrUpload(event)"
+              />
+              <a
+                id="download-gcash-qr-link"
+                href="f8ab9d0d-4640-43dd-b530-1a2458310b52.jfif"
+                download="GCash-QR.jpg"
+                class="bg-[#FFD100] hover:bg-yellow-300 text-[#0057E7] text-[11px] font-extrabold px-3 py-1.5 rounded-lg shadow-xs transition-colors"
+              >
+                Save QR
+              </a>
+            </div>
+
+            <div id="custom-qr-reset-row" class="hidden mt-1.5 flex items-center justify-center gap-3">
+              <button type="button" onclick="toggleQuickQrEditor()" class="text-[10px] text-amber-200 underline hover:text-white font-semibold">
+                Edit Name / Number / QR Text
+              </button>
+              <button type="button" onclick="resetDefaultGcashQr()" class="text-[10px] text-blue-100 underline hover:text-white">
+                Reset default
+              </button>
+            </div>
+            <div id="open-qr-editor-prompt" class="mt-1.5">
+              <button type="button" onclick="toggleQuickQrEditor()" class="text-[10px] text-blue-100 underline hover:text-white">
+                Edit GCash name/number or generate custom QR
+              </button>
+            </div>
+
+            <!-- Inline Quick QR Customizer Drawer -->
+            <div id="quick-qr-editor" class="hidden mt-2.5 bg-blue-950/60 border border-white/20 rounded-xl p-3 text-left space-y-2">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Customize GCash QR &amp; Details</div>
+              <div class="grid grid-cols-2 gap-2">
+                <input id="edit-gcash-name" type="text" placeholder="Account Name (e.g. JUAN D.)" class="px-2.5 py-1.5 text-xs rounded-lg bg-white text-gray-900 font-semibold focus:outline-none" />
+                <input id="edit-gcash-number" type="text" placeholder="GCash No. (09XX XXX XXXX)" class="px-2.5 py-1.5 text-xs rounded-lg bg-white text-gray-900 font-semibold focus:outline-none" />
+              </div>
+              <input id="edit-gcash-payload" type="text" placeholder="Optional: Paste QRPh / GCash QR string..." class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-white text-gray-900 focus:outline-none" />
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <label for="custom-gcash-qr-upload" class="cursor-pointer text-[11px] font-bold text-amber-200 underline hover:text-white">
+                  Upload QR Image
+                </label>
+                <button type="button" onclick="applyCustomGcashDetails()" class="bg-[#FFD100] hover:bg-yellow-300 text-[#0057E7] text-xs font-black px-3 py-1.5 rounded-lg">
+                  Apply
+                </button>
+              </div>
+            </div>
+
+            <!-- Unique Exact Centavo Amount & Reference -->
+            <div class="mt-3 pt-2.5 border-t border-white/20 flex items-center justify-between text-xs">
+              <div class="text-left">
+                <span class="text-blue-100 font-semibold block">Send Exact Amount:</span>
+                <span class="text-[10px] text-amber-200 font-bold">Includes unique centavo ID for instant auto-unlock</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="gcash-exact-amount-display" class="text-2xl font-black text-[#FFD100] tabular-nums">₱1.07</span>
+                <button
+                  type="button"
+                  onclick="copyExactAmount(this)"
+                  class="bg-white/20 hover:bg-white/30 text-white text-[10px] font-extrabold px-2 py-1 rounded-md border border-white/25 transition-colors"
+                >
+                  Copy
+                </button>
+              </div>
+            </div>
+            <div class="mt-2 bg-blue-950/50 border border-white/15 rounded-lg px-2.5 py-1.5 text-[10px] text-blue-100 text-left">
+              📱 <strong>Using iPhone or same phone?</strong> Tap <strong>Save QR</strong> above, open GCash → <strong>QR → Upload QR from Photos</strong>, and paste the exact amount.
+            </div>
+            <div class="text-[10px] font-mono text-blue-200 mt-1.5">Order Ref: <span id="gcash-ref-code">PDP-884920</span></div>
+          </div>
+
+          <!-- MAYA SPECIFIC QR CARD -->
+          <div id="maya-qr-container" class="hidden bg-zinc-950 text-white rounded-2xl p-4 sm:p-5 w-full max-w-md mx-auto shadow-xl border border-emerald-500/30">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-1.5">
+                <span class="w-6 h-6 rounded-full bg-emerald-400 text-zinc-950 font-black text-sm flex items-center justify-center">M</span>
+                <span class="font-extrabold text-base tracking-tight text-emerald-400">maya</span>
+              </div>
+              <span class="text-[9px] font-extrabold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-500/30">
+                MAYA QR • AUTO-DETECT
+              </span>
+            </div>
+
+            <div class="mb-3">
+              <div id="maya-account-name-display" class="font-black text-lg tracking-wide leading-tight">AG**S G. (Maya)</div>
+              <div id="maya-account-number-display" class="font-bold text-xs text-emerald-300 tracking-wider mt-0.5">0998 377 ••••</div>
+            </div>
+
+            <!-- Maya QR Box -->
+            <div class="bg-white p-4 rounded-2xl shadow-xl mx-auto w-72 h-72 sm:w-80 sm:h-80 flex items-center justify-center border-4 border-emerald-400">
+              <img
+                id="maya-qr-img"
+                src=""
+                alt="Scannable Maya QR Code"
+                class="hidden w-full h-full object-contain rounded-lg"
+              />
+              <div id="maya-placeholder-qr" class="flex flex-col items-center justify-center text-center p-3">
+                <div id="maya-generated-qr-box" class="mb-2"></div>
+                <p class="text-[10px] font-bold text-gray-600">Upload your personal Maya QR screenshot below to replace this sample QR</p>
+              </div>
+            </div>
+
+            <div class="mt-3.5 flex flex-wrap items-center justify-center gap-2">
+              <label
+                for="custom-maya-qr-upload"
+                class="cursor-pointer bg-emerald-400 hover:bg-emerald-300 text-zinc-950 text-[11px] font-extrabold px-3.5 py-1.5 rounded-lg shadow-xs transition-colors"
+              >
+                Upload Maya QR Image
+              </label>
+              <input
+                type="file"
+                id="custom-maya-qr-upload"
+                accept="image/*"
+                class="hidden"
+                onchange="handleCustomMayaQrUpload(event)"
+              />
+              <button
+                type="button"
+                onclick="toggleMayaEditor()"
+                class="bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg border border-white/20"
+              >
+                Edit Maya Name/No.
+              </button>
+            </div>
+
+            <!-- Inline Maya Customizer -->
+            <div id="maya-qr-editor" class="hidden mt-2.5 bg-white/10 border border-white/15 rounded-xl p-3 text-left space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <input id="edit-maya-name" type="text" placeholder="Maya Name (e.g. JUAN D.)" class="px-2.5 py-1.5 text-xs rounded-lg bg-white text-gray-900 font-semibold focus:outline-none" />
+                <input id="edit-maya-number" type="text" placeholder="Maya No. (09XX XXX XXXX)" class="px-2.5 py-1.5 text-xs rounded-lg bg-white text-gray-900 font-semibold focus:outline-none" />
+              </div>
+              <button type="button" onclick="applyCustomMayaDetails()" class="w-full bg-emerald-400 text-zinc-950 text-xs font-black py-1.5 rounded-lg">
+                Save Maya Details
+              </button>
+            </div>
+
+            <!-- Unique Exact Centavo Amount & Reference -->
+            <div class="mt-3 pt-2.5 border-t border-white/15 flex items-center justify-between text-xs">
+              <div class="text-left">
+                <span class="text-zinc-300 font-semibold block">Send Exact Amount:</span>
+                <span class="text-[10px] text-emerald-300 font-bold">Exact centavo match auto-unlocks download</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="maya-exact-amount-display" class="text-2xl font-black text-emerald-400 tabular-nums">₱1.07</span>
+                <button
+                  type="button"
+                  onclick="copyExactAmount(this)"
+                  class="bg-white/15 hover:bg-white/25 text-white text-[10px] font-extrabold px-2 py-1 rounded-md border border-white/20 transition-colors"
+                >
+                  Copy
+                </button>
+              </div>
+            </div>
+            <div class="mt-2 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 text-[10px] text-zinc-300 text-left">
+              📱 <strong>Using iPhone or same phone?</strong> Save the QR image above, open Maya → <strong>Scan → Upload from Photos</strong>, and enter the exact amount.
+            </div>
+            <div class="text-[10px] font-mono text-zinc-400 mt-1.5">Order Ref: <span id="maya-ref-code">PDP-884920</span></div>
+          </div>
+            <div class="text-[10px] font-mono text-zinc-400 mt-1">Order Ref: <span id="maya-ref-code">PDP-884920</span></div>
+          </div>
+
+          <!-- Android SMS / Notification Auto-Sell Listener Status & Simulator -->
+          <div class="mt-3.5 text-left bg-emerald-50/80 border border-emerald-200 rounded-xl p-3 text-[11px] text-emerald-950 leading-relaxed">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-2 font-extrabold text-emerald-800">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+                <span id="auto-listener-status">Cloud Gmail Receipt Listener Active — Waiting for <span id="listener-target-amount">₱1.07</span>...</span>
+              </div>
+              <span id="auto-poll-counter" class="text-[10px] font-mono bg-white px-2 py-0.5 rounded border border-emerald-200 text-emerald-700">Live</span>
+            </div>
+            <p class="text-[11px] text-gray-700">
+              Scan the QR code above with your <strong id="scan-wallet-instruction">GCash</strong> app and send the exact amount (<strong id="scan-exact-amount-text">₱1.07</strong>). As soon as GCash or Maya emails your receipt, your download link appears automatically.
+            </p>
+            <div class="mt-2.5 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onclick="triggerSimulatedScanAutoSell()"
+                class="bg-[#0057E7] hover:bg-blue-700 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-lg shadow-xs transition-colors"
+              >
+                ⚡ Simulate Email Receipt Arrived (Test Auto-Unlock)
+              </button>
+              <button
+                type="button"
+                onclick="toggleWebhookApiPanel()"
+                class="bg-white hover:bg-gray-100 text-gray-800 border border-gray-300 text-[11px] font-bold px-3 py-1.5 rounded-lg transition-colors"
+              >
+                ✉️ Connect Gmail + Vercel Webhook
+              </button>
+            </div>
+
+            <!-- Live Cloud Gmail + Vercel Webhook Endpoint Config Drawer -->
+            <div id="webhook-api-panel" class="hidden mt-2.5 pt-2.5 border-t border-emerald-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-900">100% Cloud Gmail Receipt Listener (iPhone-Friendly)</div>
+                <span class="px-1.5 py-0.5 rounded bg-emerald-700 text-white text-[9px] font-black">NO DTI / NO ANDROID</span>
+              </div>
+              <p class="text-[10px] text-gray-600">
+                Paste your live Vercel API URL (<code class="bg-white px-1 rounded">https://your-site.vercel.app/api/android-sms-webhook</code>) where Google Apps Script forwards GCash/Maya email receipts:
+              </p>
+              <div class="flex gap-1.5">
+                <input
+                  id="live-status-endpoint-input"
+                  type="url"
+                  placeholder="https://printdesk-store.vercel.app/api/android-sms-webhook"
+                  class="flex-1 px-2.5 py-1.5 text-xs bg-white border border-emerald-300 rounded-lg focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onclick="saveLiveEndpointUrl()"
+                  class="bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-lg"
+                >
+                  Save
+                </button>
+              </div>
+              <div class="flex items-center justify-between pt-0.5">
+                <span class="text-[10px] text-gray-600">Polls <code class="bg-white px-1 rounded">?amount=1.07&amp;ref=PDP-...</code> every 2s</span>
+                <button
+                  type="button"
+                  onclick="openGuideModal()"
+                  class="text-[10px] font-bold text-emerald-800 underline"
+                >
+                  Open Gmail Apps Script Guide →
+                </button>
+              </div>
+              <div id="live-endpoint-saved-msg" class="hidden text-[10px] font-bold text-emerald-700">✓ Cloud Gmail Webhook polling URL saved &amp; active!</div>
+            </div>
+              <span id="auto-poll-counter" class="text-[10px] font-mono bg-white px-2 py-0.5 rounded border border-emerald-200 text-emerald-700">Live</span>
+            </div>
+            <p class="text-[11px] text-gray-700">
+              Scan the QR code above with your <strong id="scan-wallet-instruction">GCash</strong> app and send the exact amount (<strong id="scan-exact-amount-text">₱1.07</strong>). As soon as our phone receives the SMS/notification, your download link appears automatically.
+            </p>
+            <div class="mt-2.5 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onclick="triggerSimulatedScanAutoSell()"
+                class="bg-[#0057E7] hover:bg-blue-700 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-lg shadow-xs transition-colors"
+              >
+                ⚡ Simulate Phone SMS Received (Test Auto-Unlock)
+              </button>
+              <button
+                type="button"
+                onclick="toggleWebhookApiPanel()"
+                class="bg-white hover:bg-gray-100 text-gray-800 border border-gray-300 text-[11px] font-bold px-3 py-1.5 rounded-lg transition-colors"
+              >
+                📱 Connect Android MacroDroid Webhook
+              </button>
+            </div>
+
+            <!-- Live Android MacroDroid Webhook Endpoint Config Drawer -->
+            <div id="webhook-api-panel" class="hidden mt-2.5 pt-2.5 border-t border-emerald-200 space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-900">Option A: Android SMS/Notification Listener Config</div>
+                <span class="px-1.5 py-0.5 rounded bg-emerald-700 text-white text-[9px] font-black">NO DTI NEEDED</span>
+              </div>
+              <p class="text-[10px] text-gray-600">
+                Paste your serverless status check endpoint (<code class="bg-white px-1 rounded">/api/check-payment</code>) where your Android MacroDroid app forwards GCash/Maya notifications:
+              </p>
+              <div class="flex gap-1.5">
+                <input
+                  id="live-status-endpoint-input"
+                  type="url"
+                  placeholder="Status Poll API (e.g. https://your-site.vercel.app/api/check-payment)"
+                  class="flex-1 px-2.5 py-1.5 text-xs bg-white border border-emerald-300 rounded-lg focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onclick="saveLiveEndpointUrl()"
+                  class="bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold px-3 py-1.5 rounded-lg"
+                >
+                  Save
+                </button>
+              </div>
+              <div class="flex items-center justify-between pt-0.5">
+                <span class="text-[10px] text-gray-600">Polls <code class="bg-white px-1 rounded">?amount=1.07&amp;ref=PDP-...</code> every 2s</span>
+                <button
+                  type="button"
+                  onclick="openGuideModal()"
+                  class="text-[10px] font-bold text-emerald-800 underline"
+                >
+                  Open MacroDroid Setup Guide →
+                </button>
+              </div>
+              <div id="live-endpoint-saved-msg" class="hidden text-[10px] font-bold text-emerald-700">✓ Android Webhook polling URL saved &amp; active!</div>
+            </div>
+
+            <div class="mt-2">
+              <input
+                type="text"
+                id="gcash-user-ref-input"
+                placeholder="Optional: GCash/Maya Ref No. (auto-filled when SMS arrives)"
+                class="w-full px-3 py-1.5 text-xs bg-white border border-emerald-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+            </div>
+          </div>
+
+          <!-- Step 2 Action Buttons -->
+          <div class="mt-4 flex items-center gap-2.5">
+            <button
+              type="button"
+              onclick="backToStep1()"
+              class="px-4 py-3 rounded-xl border border-gray-300 hover:bg-gray-50 text-gray-700 text-xs font-bold transition-colors"
+            >
+              ← Back
+            </button>
+            <button
+              type="button"
+              id="simulate-pay-btn"
+              onclick="simulateWebhookPaid('SMS-MATCH-' + Math.floor(100000 + Math.random()*900000))"
+              class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold py-3 px-4 rounded-xl shadow-md transition-all active:scale-[0.99]"
+            >
+              I Sent Exact Amount — Unlock Link ✓
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3: INSTANT AUTO-DELIVERY & DOWNLOAD LINK UNLOCKED -->
+        <div id="checkout-step-3" class="hidden text-center">
+          <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3 shadow-xs">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <h3 class="font-display font-extrabold text-xl text-brand-dark">Payment Received! Download Link Unlocked</h3>
+          <p class="text-xs text-gray-600 mt-1">
+            Your direct download link is now unlocked below and a copy was sent to <strong id="receipt-email-display" class="text-brand-dark">owner@business.ph</strong>.
+          </p>
+
+          <!-- Direct Digital Product Download Link Box -->
+          <div class="mt-4 bg-emerald-50 border-2 border-emerald-500 rounded-2xl p-4 text-left">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">Direct Digital Product Link</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[9px] font-extrabold">ACTIVE</span>
+            </div>
+            <div class="flex items-center gap-2 bg-white border border-emerald-200 rounded-xl p-2.5 mb-3">
+              <input
+                id="unlocked-download-url"
+                type="text"
+                readonly
+                value="https://downloads.printdesk.ph/v3.4/PrintDesk-Pro-Full-Bundle.zip?token=LIVE"
+                class="flex-1 text-xs font-mono text-gray-800 bg-transparent focus:outline-none select-all"
+              />
+              <button
+                type="button"
+                onclick="copyDownloadLink()"
+                id="copy-dl-link-btn"
+                class="bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg shrink-0"
+              >
+                Copy Link
+              </button>
+            </div>
+            <button
+              type="button"
+              onclick="downloadLicenseBundle('Full-Package')"
+              class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm py-3 px-4 rounded-xl shadow-md transition-all flex items-center justify-center gap-2"
+            >
+              <span>⬇ Download Digital Product Now</span>
+            </button>
+          </div>
+
+          <!-- Auto-Generated Lifetime License Key Box -->
+          <div class="mt-3 bg-zinc-900 text-white rounded-2xl p-3.5 text-left border border-zinc-800">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 mb-1">Your Activation License Key</div>
+            <div class="flex items-center justify-between gap-2 bg-black/40 border border-white/10 rounded-xl px-3 py-2">
+              <code id="generated-license-key" class="font-mono text-xs sm:text-sm font-bold text-amber-300 tracking-wider select-all">PDP-PRO-2026-8492-X9K2</code>
+              <button
+                type="button"
+                id="copy-key-btn"
+                onclick="copyLicenseKey()"
+                class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-1 rounded-lg transition-colors shrink-0"
+              >
+                Copy Key
+              </button>
+            </div>
+          </div>
+
+          <!-- Automated Receipt Summary -->
+          <div class="mt-3 bg-gray-50 border border-gray-200 rounded-xl p-3 text-[11px] text-gray-600 flex items-center justify-between">
+            <span>Paid <strong id="receipt-amount-display">₱1.07</strong> via <strong id="receipt-wallet-display">GCash QR</strong></span>
+            <span>Buyer: <strong id="receipt-name-display">Business Owner</strong></span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SELLER SETUP GUIDE MODAL (Cloud Gmail Receipt Webhook Setup)          -->
+  <!-- ===================================================================== -->
+  <div id="guide-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
+    <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-gray-100 overflow-hidden max-h-[90vh] flex flex-col animate-slide-up">
+      <div class="px-6 py-4 bg-teal-950 text-white flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-widest text-teal-300">iPhone-Friendly Cloud Blueprint • Zero DTI Required</span>
+          <h3 class="font-display font-extrabold text-lg">Automate GCash &amp; Maya QR Sales via Gmail (No Android Needed)</h3>
+        </div>
+        <button type="button" onclick="closeGuideModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white font-bold">✕</button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-5 text-sm text-gray-700 leading-relaxed">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-950">
+          <strong>Why Gmail + Google Apps Script is ideal for iPhone users:</strong> Every time someone sends money to your GCash or Maya QR, GCash/Maya automatically sends an official email receipt to your Gmail. A free <strong>Google Apps Script</strong> checks your Gmail in Google's cloud and pings your Vercel site with the exact centavo amount (<code class="bg-white px-1 rounded">₱1.07</code>)—unlocking the buyer's download link 24/7 even if your iPhone is turned off!
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex gap-3">
+            <span class="w-7 h-7 rounded-full bg-brand-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <div>
+              <h4 class="font-bold text-brand-dark">Verify GCash &amp; Maya Email Receipts Are Enabled</h4>
+              <p class="text-xs text-gray-600 mt-0.5">
+                Make sure your registered email in both <strong>GCash</strong> and <strong>Maya</strong> is a <strong>Gmail</strong> address (both apps automatically email you whenever you receive money).
+              </p>
+            </div>
+          </div>
+
+          <div class="flex gap-3">
+            <span class="w-7 h-7 rounded-full bg-brand-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <div>
+              <h4 class="font-bold text-brand-dark">Paste the Free Script into script.google.com</h4>
+              <p class="text-xs text-gray-600 mt-0.5">
+                Open <strong>script.google.com</strong> logged into that Gmail $\rightarrow$ click <strong>New project</strong> $\rightarrow$ paste the code below $\rightarrow$ click <strong>Triggers (Clock icon)</strong> $\rightarrow$ Add Trigger $\rightarrow$ Run <code class="bg-gray-100 px-1 rounded">checkGcashMayaReceipts</code> every <strong>1 minute</strong>.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex gap-3">
+            <span class="w-7 h-7 rounded-full bg-brand-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <div>
+              <h4 class="font-bold text-brand-dark">Connect Your Vercel URL &amp; Go Live!</h4>
+              <p class="text-xs text-gray-600 mt-0.5">
+                Your existing Vercel endpoint (<code class="bg-gray-100 px-1 rounded">/api/android-sms-webhook</code>) already works out of the box with this Gmail script!
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-gray-50 border border-gray-200 rounded-xl p-4">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="text-xs font-extrabold text-brand-dark uppercase tracking-wider">Free Google Apps Script Code (<code class="bg-white px-1 rounded">script.google.com</code>)</div>
+            <button type="button" onclick="copyPaymongoSnippet()" id="copy-pm-code-btn" class="bg-brand-dark hover:bg-neutral-800 text-white text-[10px] font-bold px-2.5 py-1 rounded-md">
+              Copy Code
+            </button>
+          </div>
+          <pre id="paymongo-backend-snippet" class="bg-zinc-900 text-emerald-300 text-[10px] font-mono p-3 rounded-xl overflow-x-auto leading-relaxed">function checkGcashMayaReceipts() {
+  const VERCEL_WEBHOOK_URL = "https://printdesk-store.vercel.app/api/android-sms-webhook";
+  const WEBHOOK_SECRET = "my_secret_gcash_2026";
+
+  // Find unread GCash or Maya incoming payment emails from the last day
+  const threads = GmailApp.search('is:unread (from:gcash OR from:maya OR "GCash" OR "Maya") ("received" OR "PHP" OR "₱") newer_than:1d', 0, 10);
+
+  threads.forEach(thread => {
+    const messages = thread.getMessages();
+    messages.forEach(msg => {
+      if (msg.isUnread()) {
+        const bodyText = msg.getSubject() + " " + msg.getPlainBody();
+        UrlFetchApp.fetch(VERCEL_WEBHOOK_URL, {
+          method: "post",
+          contentType: "application/json",
+          payload: JSON.stringify({
+            secret: WEBHOOK_SECRET,
+            text: bodyText
+          }),
+          muteHttpExceptions: true
+        });
+        msg.markRead();
+      }
+    });
+  });
+}</pre>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="button" onclick="closeGuideModal(); openDirectGcashTest();" class="bg-brand-dark hover:bg-neutral-800 text-white text-xs font-extrabold px-5 py-3 rounded-xl">
+            Test Live QR Auto-Unlock Now →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen High-Contrast QR Overlay -->
+  <div id="qr-fullscreen-overlay" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-xs">
+    <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <span id="fs-qr-name" class="font-black text-base text-brand-dark">AG**S G.</span>
+        <button type="button" onclick="closeFullscreenQrOverlay()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 font-bold text-gray-700">✕</button>
+      </div>
+      <div class="w-72 h-72 mx-auto overflow-hidden rounded-2xl border-2 border-gray-200 bg-white flex items-center justify-center">
+        <img id="fs-qr-img" src="f8ab9d0d-4640-43dd-b530-1a2458310b52.jfif" alt="Fullscreen Scannable QR" class="w-full h-full gcash-qr-zoom-crop" />
+      </div>
+      <div id="fs-qr-number" class="mt-3 font-extrabold text-sm text-[#0057E7]">0998 377 •••• • ₱1.07</div>
+      <p class="text-[11px] text-gray-500 mt-1">Scan using GCash or Maya &amp; send exact centavo amount</p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: COUNTDOWN, TESTIMONIALS, FAQ & AUTOMATED CHECKOUT LOGIC   -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. Live Urgency Countdown Timer (Starts at 12:49:54 matching reference)
+    let totalSeconds = (12 * 3600) + (49 * 60) + 54;
+    const timerEl = document.getElementById('countdown-timer');
+
+    function updateCountdown() {
+      if (totalSeconds <= 0) totalSeconds = 12 * 3600;
+      totalSeconds--;
+      const hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+      const mins = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+      const secs = String(totalSeconds % 60).padStart(2, '0');
+      if (timerEl) timerEl.textContent = `${hrs}:${mins}:${secs}`;
+    }
+    setInterval(updateCountdown, 1000);
+
+    // 2. Rotating Customer Testimonials
+    const testimonials = [
+      {
+        initials: 'MR',
+        color: 'from-sky-600 to-teal-500',
+        quote: '"Paid via GCash at 11 PM and got my installer and license key in 5 seconds—no waiting for replies. Saved my print shop 3 hours of quoting every day."',
+        author: 'Marco R. • Quezon City'
+      },
+      {
+        initials: 'AL',
+        color: 'from-rose-500 to-amber-500',
+        quote: '"Used GoTyme QRPh to buy this for our Cebu branch. Zero back-and-forth messaging, instant receipt, and my cashier learned the POS in 10 minutes."',
+        author: 'Angela L. • Cebu City'
+      },
+      {
+        initials: 'JD',
+        color: 'from-emerald-600 to-teal-600',
+        quote: '"Tried three expensive monthly POS subscriptions before finding this. One-time payment via Maya and it works offline even when PLDT drops."',
+        author: 'Jerome D. • Davao City'
+      }
+    ];
+
+    let currentTestimonialIdx = 0;
+    function setTestimonial(idx) {
+      currentTestimonialIdx = idx;
+      const item = testimonials[idx];
+      const avatar = document.getElementById('testimonial-avatar');
+      const quote = document.getElementById('testimonial-quote');
+      const author = document.getElementById('testimonial-author');
+
+      avatar.textContent = item.initials;
+      avatar.className = `w-11 h-11 rounded-full bg-gradient-to-tr ${item.color} text-white font-bold text-sm flex items-center justify-center shrink-0 shadow-xs`;
+      quote.textContent = item.quote;
+      author.textContent = item.author;
+
+      document.querySelectorAll('.testimonial-dot').forEach((dot, i) => {
+        if (i === idx) {
+          dot.classList.remove('bg-gray-300');
+          dot.classList.add('bg-brand-dark', 'w-4');
+        } else {
+          dot.classList.remove('bg-brand-dark', 'w-4');
+          dot.classList.add('bg-gray-300');
+        }
+      });
+    }
+
+    // Auto-rotate testimonials every 6 seconds
+    setInterval(() => {
+      setTestimonial((currentTestimonialIdx + 1) % testimonials.length);
+    }, 6000);
+
+    // 3. FAQ Accordion Toggle
+    function toggleFaq(index) {
+      const body = document.getElementById(`faq-body-${index}`);
+      const icon = document.getElementById(`faq-icon-${index}`);
+      const isHidden = body.classList.contains('hidden');
+
+      // Close all others for clean single-open accordion
+      [0, 1, 2].forEach(i => {
+        document.getElementById(`faq-body-${i}`).classList.add('hidden');
+        document.getElementById(`faq-icon-${i}`).textContent = '+';
+      });
+
+      if (isHidden) {
+        body.classList.remove('hidden');
+        icon.textContent = '−';
+      }
+    }
+
+    // 4. Automated Checkout Modal State & Flow
+    let selectedWallet = 'GCash';
+    let currentOrder = {
+      name: '',
+      email: '',
+      wallet: 'GCash',
+      ref: '',
+      exactAmount: '1.07',
+      licenseKey: ''
+    };
+    let isGcashFullCardView = false;
+    let autoSellPollInterval = null;
+    let pollAttempts = 0;
+    const LIVE_ENDPOINT_STORAGE_KEY = 'printdesk_live_status_endpoint';
+    const GCASH_QR_STORAGE_KEY = 'printdesk_custom_gcash_qr_v3';
+    const MAYA_QR_STORAGE_KEY = 'printdesk_custom_maya_qr_v1';
+    const DEFAULT_GCASH_QR_IMG = 'f8ab9d0d-4640-43dd-b530-1a2458310b52.jfif';
+    const DEFAULT_GCASH_NAME = 'AG**S G.';
+    const DEFAULT_GCASH_NUMBER = '0998 377 ••••';
+
+    function generateUniqueCentavoAmount() {
+      // Generates ₱1.01 to ₱1.99 so each concurrent buyer has a unique amount for SMS matching
+      const centavos = String(Math.floor(1 + Math.random() * 99)).padStart(2, '0');
+      return `1.${centavos}`;
+    }
+
+    function startAutoSellPolling() {
+      stopAutoSellPolling();
+      pollAttempts = 0;
+      const statusEl = document.getElementById('auto-listener-status');
+      const counterEl = document.getElementById('auto-poll-counter');
+      if (statusEl) {
+        statusEl.textContent = `Cloud Gmail Receipt Listener Active — Waiting for ₱${currentOrder.exactAmount}...`;
+      }
+
+      autoSellPollInterval = setInterval(async () => {
+        pollAttempts++;
+        if (counterEl) counterEl.textContent = `Live • ${pollAttempts * 2}s`;
+
+        const liveUrl = localStorage.getItem(LIVE_ENDPOINT_STORAGE_KEY);
+        if (liveUrl && currentOrder.exactAmount) {
+          try {
+            const sep = liveUrl.includes('?') ? '&' : '?';
+            const res = await fetch(`${liveUrl}${sep}amount=${encodeURIComponent(currentOrder.exactAmount)}&ref=${encodeURIComponent(currentOrder.ref)}`, {
+              cache: 'no-store'
+            });
+            if (res.ok) {
+              const data = await res.json();
+              if (data && (data.paid === true || data.status === 'paid' || data.status === 'succeeded')) {
+                const gatewayRef = data.payment_id || data.reference || `SMS-${currentOrder.exactAmount.replace('.', '')}-${currentOrder.ref}`;
+                simulateWebhookPaid(gatewayRef, true);
+              }
+            }
+          } catch (err) {
+            // Silently retry on next 2-second poll cycle
+          }
+        }
+      }, 2000);
+    }
+
+    function stopAutoSellPolling() {
+      if (autoSellPollInterval) {
+        clearInterval(autoSellPollInterval);
+        autoSellPollInterval = null;
+      }
+    }
+
+    function triggerSimulatedScanAutoSell() {
+      const statusEl = document.getElementById('auto-listener-status');
+      if (statusEl) {
+        statusEl.textContent = `✉️ Email Receipt Detected: "You have received PHP ${currentOrder.exactAmount}..." Unlocking!`;
+      }
+      setTimeout(() => {
+        const autoRef = `${currentOrder.wallet.toUpperCase()}-MAIL-${Math.floor(100000 + Math.random() * 900000)}`;
+        simulateWebhookPaid(autoRef, true);
+      }, 900);
+    }
+
+    function toggleWebhookApiPanel() {
+      const panel = document.getElementById('webhook-api-panel');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      const statusInput = document.getElementById('live-status-endpoint-input');
+      if (statusInput && !statusInput.value) {
+        statusInput.value = localStorage.getItem(LIVE_ENDPOINT_STORAGE_KEY) || '';
+      }
+    }
+
+    function saveLiveEndpointUrl() {
+      const input = document.getElementById('live-status-endpoint-input');
+      const msg = document.getElementById('live-endpoint-saved-msg');
+      if (!input) return;
+      const val = input.value.trim();
+      if (val) {
+        localStorage.setItem(LIVE_ENDPOINT_STORAGE_KEY, val);
+      } else {
+        localStorage.removeItem(LIVE_ENDPOINT_STORAGE_KEY);
+      }
+      if (msg) {
+        msg.classList.remove('hidden');
+        setTimeout(() => msg.classList.add('hidden'), 2500);
+      }
+    }
+
+    function copyPaymongoSnippet() {
+      const codeEl = document.getElementById('paymongo-backend-snippet');
+      const btn = document.getElementById('copy-pm-code-btn');
+      if (!codeEl) return;
+      const temp = document.createElement('textarea');
+      temp.value = codeEl.textContent;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      if (btn) {
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy Code'; }, 2000);
+      }
+    }
+
+    function updateStepIndicators(activeStep) {
+      [1, 2, 3].forEach((step) => {
+        const pill = document.getElementById(`step-pill-${step}`);
+        if (!pill) return;
+        if (step === activeStep) {
+          pill.className = 'py-1.5 rounded-lg bg-brand-dark text-white transition-colors';
+        } else if (step < activeStep) {
+          pill.className = 'py-1.5 rounded-lg bg-emerald-100 text-emerald-800 transition-colors';
+        } else {
+          pill.className = 'py-1.5 rounded-lg bg-gray-100 text-gray-400 transition-colors';
+        }
+      });
+    }
+
+    function resetCheckoutSteps() {
+      stopAutoSellPolling();
+      const s1 = document.getElementById('checkout-step-1');
+      const s2 = document.getElementById('checkout-step-2');
+      const s3 = document.getElementById('checkout-step-3');
+      if (s1) s1.classList.remove('hidden');
+      if (s2) s2.classList.add('hidden');
+      if (s3) s3.classList.add('hidden');
+
+      const err = document.getElementById('checkout-error');
+      if (err) err.classList.add('hidden');
+
+      const simBtn = document.getElementById('simulate-pay-btn');
+      if (simBtn) {
+        simBtn.disabled = false;
+        simBtn.textContent = 'I Already Scanned & Paid ₱1 ✓';
+      }
+      const userRef = document.getElementById('gcash-user-ref-input');
+      if (userRef) userRef.value = '';
+      updateStepIndicators(1);
+    }
+
+    function openCheckoutModal() {
+      resetCheckoutSteps();
+      const modal = document.getElementById('checkout-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeCheckoutModal() {
+      stopAutoSellPolling();
+      const modal = document.getElementById('checkout-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function selectWallet(walletName) {
+      selectedWallet = walletName;
+      document.querySelectorAll('.wallet-option').forEach((btn) => {
+        btn.classList.remove('border-[#0057E7]', 'bg-blue-50/60', 'border-emerald-500', 'bg-emerald-50/60');
+        btn.classList.add('border-gray-200');
+      });
+      const activeBtn = document.getElementById(`wallet-btn-${walletName}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('border-gray-200');
+        if (walletName === 'Maya') {
+          activeBtn.classList.add('border-emerald-500', 'bg-emerald-50/60');
+        } else {
+          activeBtn.classList.add('border-[#0057E7]', 'bg-blue-50/60');
+        }
+      }
+    }
+
+    function switchStep2Wallet(walletName) {
+      selectedWallet = walletName;
+      currentOrder.wallet = walletName;
+
+      const gcashCard = document.getElementById('gcash-qr-container');
+      const mayaCard = document.getElementById('maya-qr-container');
+      const tabGcash = document.getElementById('tab-qr-gcash');
+      const tabMaya = document.getElementById('tab-qr-maya');
+      const walletInstruction = document.getElementById('scan-wallet-instruction');
+
+      if (walletName === 'Maya') {
+        if (gcashCard) gcashCard.classList.add('hidden');
+        if (mayaCard) mayaCard.classList.remove('hidden');
+        if (tabMaya) tabMaya.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-zinc-900 text-emerald-400 shadow-xs transition-all';
+        if (tabGcash) tabGcash.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all';
+        if (walletInstruction) walletInstruction.textContent = 'Maya';
+        renderDefaultMayaSampleQr();
+      } else {
+        if (mayaCard) mayaCard.classList.add('hidden');
+        if (gcashCard) gcashCard.classList.remove('hidden');
+        if (tabGcash) tabGcash.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-[#0057E7] text-white shadow-xs transition-all';
+        if (tabMaya) tabMaya.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-all';
+        if (walletInstruction) walletInstruction.textContent = 'GCash';
+      }
+    }
+
+    function renderStep2PaymentScreen() {
+      const s1 = document.getElementById('checkout-step-1');
+      const s2 = document.getElementById('checkout-step-2');
+      const s3 = document.getElementById('checkout-step-3');
+      if (s1) s1.classList.add('hidden');
+      if (s2) s2.classList.remove('hidden');
+      if (s3) s3.classList.add('hidden');
+
+      const formattedPeso = `₱${currentOrder.exactAmount}`;
+      const gcashRef = document.getElementById('gcash-ref-code');
+      const mayaRef = document.getElementById('maya-ref-code');
+      const gcashAmt = document.getElementById('gcash-exact-amount-display');
+      const mayaAmt = document.getElementById('maya-exact-amount-display');
+      const scanAmtText = document.getElementById('scan-exact-amount-text');
+      const fsNum = document.getElementById('fs-qr-number');
+
+      if (gcashRef) gcashRef.textContent = currentOrder.ref;
+      if (mayaRef) mayaRef.textContent = currentOrder.ref;
+      if (gcashAmt) gcashAmt.textContent = formattedPeso;
+      if (mayaAmt) mayaAmt.textContent = formattedPeso;
+      if (scanAmtText) scanAmtText.textContent = formattedPeso;
+      if (fsNum) fsNum.textContent = `${DEFAULT_GCASH_NUMBER} • ${formattedPeso}`;
+
+      switchStep2Wallet(currentOrder.wallet || 'GCash');
+      updateStepIndicators(2);
+      startAutoSellPolling();
+    }
+
+    function proceedToQrPayment() {
+      const nameInput = document.getElementById('buyer-name');
+      const emailInput = document.getElementById('buyer-email');
+      const err = document.getElementById('checkout-error');
+
+      const emailVal = emailInput ? emailInput.value.trim() : '';
+      if (!emailVal || !emailVal.includes('@')) {
+        if (err) err.classList.remove('hidden');
+        return;
+      }
+      if (err) err.classList.add('hidden');
+
+      currentOrder.name = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : 'Business Owner';
+      currentOrder.email = emailVal;
+      currentOrder.wallet = selectedWallet;
+      currentOrder.ref = `PDP-${Math.floor(100000 + Math.random() * 900000)}`;
+      currentOrder.exactAmount = generateUniqueCentavoAmount();
+
+      renderStep2PaymentScreen();
+    }
+
+    function openDirectGcashTest() {
+      selectWallet('GCash');
+      currentOrder.name = 'Test Business Owner';
+      currentOrder.email = 'test@printshop.ph';
+      currentOrder.wallet = 'GCash';
+      currentOrder.ref = `PDP-${Math.floor(100000 + Math.random() * 900000)}`;
+      currentOrder.exactAmount = generateUniqueCentavoAmount();
+
+      const modal = document.getElementById('checkout-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+      renderStep2PaymentScreen();
+    }
+
+    function backToStep1() {
+      stopAutoSellPolling();
+      const s1 = document.getElementById('checkout-step-1');
+      const s2 = document.getElementById('checkout-step-2');
+      if (s2) s2.classList.add('hidden');
+      if (s1) s1.classList.remove('hidden');
+      updateStepIndicators(1);
+    }
+
+    function generateLicenseKey() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const segment = (len) => Array.from({ length: len }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+      return `PDP-PRO-2026-${segment(4)}-${segment(4)}`;
+    }
+
+    function simulateWebhookPaid(gatewayRef, autoDownload = false) {
+      stopAutoSellPolling();
+      const userRefInput = document.getElementById('gcash-user-ref-input');
+      if (userRefInput && gatewayRef) {
+        userRefInput.value = gatewayRef;
+      }
+
+      currentOrder.licenseKey = generateLicenseKey();
+
+      const s1 = document.getElementById('checkout-step-1');
+      const s2 = document.getElementById('checkout-step-2');
+      const s3 = document.getElementById('checkout-step-3');
+      if (s1) s1.classList.add('hidden');
+      if (s2) s2.classList.add('hidden');
+      if (s3) s3.classList.remove('hidden');
+
+      const emailEl = document.getElementById('receipt-email-display');
+      const keyEl = document.getElementById('generated-license-key');
+      const walletEl = document.getElementById('receipt-wallet-display');
+      const nameEl = document.getElementById('receipt-name-display');
+      const amtEl = document.getElementById('receipt-amount-display');
+      const dlUrlInput = document.getElementById('unlocked-download-url');
+
+      if (emailEl) emailEl.textContent = currentOrder.email || 'owner@business.ph';
+      if (keyEl) keyEl.textContent = currentOrder.licenseKey;
+      if (walletEl) walletEl.textContent = `${currentOrder.wallet || 'GCash'} QR`;
+      if (nameEl) nameEl.textContent = currentOrder.name || 'Business Owner';
+      if (amtEl) amtEl.textContent = `₱${currentOrder.exactAmount || '1.00'}`;
+      if (dlUrlInput) {
+        dlUrlInput.value = `https://downloads.printdesk.ph/v3.4/PrintDesk-Pro-Bundle.zip?key=${currentOrder.licenseKey}`;
+      }
+
+      updateStepIndicators(3);
+
+      if (autoDownload) {
+        downloadLicenseBundle('Full-Package');
+      }
+    }
+
+    function copyDownloadLink() {
+      const input = document.getElementById('unlocked-download-url');
+      const btn = document.getElementById('copy-dl-link-btn');
+      if (!input) return;
+      input.select();
+      document.execCommand('copy');
+      if (btn) {
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy Link'; }, 2000);
+      }
+    }
+
+    function copyExactAmount(btnEl) {
+      const amt = currentOrder.exactAmount || '1.07';
+      const temp = document.createElement('textarea');
+      temp.value = amt;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      if (btnEl) {
+        const orig = btnEl.textContent;
+        btnEl.textContent = 'Copied!';
+        setTimeout(() => { btnEl.textContent = orig; }, 1800);
+      }
+    }
+
+    function copyLicenseKey() {
+      const keyText = currentOrder.licenseKey || (document.getElementById('generated-license-key')?.textContent || '');
+      const btn = document.getElementById('copy-key-btn');
+      const temp = document.createElement('textarea');
+      temp.value = keyText;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      if (btn) {
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+      }
+    }
+
+    function downloadLicenseBundle(platform) {
+      const key = currentOrder.licenseKey || generateLicenseKey();
+      const content = [
+        '====================================================',
+        'PRINTDESK PRO — AUTOMATED LIFETIME LICENSE CERTIFICATE',
+        '====================================================',
+        `Licensed Business : ${currentOrder.name || 'Business Owner'}`,
+        `Registered Email  : ${currentOrder.email || 'owner@business.ph'}`,
+        `Payment Method    : ${currentOrder.wallet || 'GCash'} (₱1.00 Paid)`,
+        `Order Reference   : ${currentOrder.ref || 'PDP-VERIFIED'}`,
+        `Platform Bundle   : ${platform}`,
+        `Lifetime Serial   : ${key}`,
+        '====================================================',
+        'Instructions: Launch PrintDesk Pro and paste your',
+        'Lifetime Serial above to activate offline POS mode.'
+      ].join('\n');
+
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `PrintDesk-Pro-${platform}-License-${key}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // 5. GCash QR View Toggle & Custom QR Updater
+    function toggleGcashQrView() {
+      isGcashFullCardView = !isGcashFullCardView;
+      const zoomWrap = document.getElementById('gcash-qr-zoom-wrapper');
+      const fullWrap = document.getElementById('gcash-qr-full-wrapper');
+      const btn = document.getElementById('toggle-qr-view-btn');
+
+      if (isGcashFullCardView) {
+        if (zoomWrap) zoomWrap.classList.add('hidden');
+        if (fullWrap) fullWrap.classList.remove('hidden');
+        if (btn) btn.textContent = 'Zoom QR Code';
+      } else {
+        if (fullWrap) fullWrap.classList.add('hidden');
+        if (zoomWrap) zoomWrap.classList.remove('hidden');
+        if (btn) btn.textContent = 'Show Full GCash Card';
+      }
+    }
+
+    function applyGcashQrConfig(config) {
+      if (!config) return;
+      const nameEl = document.getElementById('gcash-account-name-display');
+      const numEl = document.getElementById('gcash-account-number-display');
+      const fsNameEl = document.getElementById('fs-qr-name');
+      const fsNumEl = document.getElementById('fs-qr-number');
+      const zoomImg = document.getElementById('gcash-qr-img-zoom');
+      const fullImg = document.getElementById('gcash-qr-img-full');
+      const fsImg = document.getElementById('fs-qr-img');
+      const genBox = document.getElementById('gcash-generated-qr-box');
+      const dlLink = document.getElementById('download-gcash-qr-link');
+      const resetRow = document.getElementById('custom-qr-reset-row');
+      const promptRow = document.getElementById('open-qr-editor-prompt');
+
+      if (config.name && nameEl) nameEl.textContent = config.name;
+      if (config.name && fsNameEl) fsNameEl.textContent = config.name;
+      if (config.number && numEl) numEl.textContent = config.number;
+      if (config.number && fsNumEl) fsNumEl.textContent = `${config.number} • ₱1.00`;
+
+      if (config.mode === 'generated' && config.payload && typeof QRCode !== 'undefined') {
+        if (zoomImg) zoomImg.classList.add('hidden');
+        if (genBox) {
+          genBox.classList.remove('hidden');
+          genBox.innerHTML = '';
+          new QRCode(genBox, {
+            text: config.payload,
+            width: 240,
+            height: 240,
+            colorDark: '#000000',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.H
+          });
+        }
+        if (resetRow) resetRow.classList.remove('hidden');
+        if (promptRow) promptRow.classList.add('hidden');
+      } else if (config.imageSrc) {
+        if (genBox) genBox.classList.add('hidden');
+        if (zoomImg) {
+          zoomImg.classList.remove('hidden');
+          zoomImg.src = config.imageSrc;
+          if (config.isCustomUpload) {
+            zoomImg.classList.remove('gcash-qr-zoom-crop');
+            zoomImg.classList.add('object-contain');
+          } else {
+            zoomImg.classList.add('gcash-qr-zoom-crop');
+            zoomImg.classList.remove('object-contain');
+          }
+        }
+        if (fullImg) fullImg.src = config.imageSrc;
+        if (fsImg) {
+          fsImg.src = config.imageSrc;
+          if (config.isCustomUpload) {
+            fsImg.classList.remove('gcash-qr-zoom-crop');
+            fsImg.classList.add('object-contain');
+          } else {
+            fsImg.classList.add('gcash-qr-zoom-crop');
+            fsImg.classList.remove('object-contain');
+          }
+        }
+        if (dlLink) dlLink.href = config.imageSrc;
+        if (config.isCustomUpload || config.name || config.number) {
+          if (resetRow) resetRow.classList.remove('hidden');
+          if (promptRow) promptRow.classList.add('hidden');
+        }
+      }
+    }
+
+    function handleCustomGcashQrUpload(event) {
+      const file = event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target.result;
+        const config = {
+          mode: 'image',
+          imageSrc: dataUrl,
+          isCustomUpload: true
+        };
+        applyGcashQrConfig(config);
+        try {
+          localStorage.setItem(GCASH_QR_STORAGE_KEY, JSON.stringify(config));
+        } catch (err) {
+          console.warn('Could not persist custom QR image to localStorage:', err);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function toggleQuickQrEditor() {
+      const editor = document.getElementById('quick-qr-editor');
+      if (editor) editor.classList.toggle('hidden');
+    }
+
+    function applyCustomGcashDetails() {
+      const nameVal = document.getElementById('edit-gcash-name')?.value.trim();
+      const numVal = document.getElementById('edit-gcash-number')?.value.trim();
+      const payloadVal = document.getElementById('edit-gcash-payload')?.value.trim();
+
+      const config = {
+        mode: payloadVal ? 'generated' : 'image',
+        name: nameVal || DEFAULT_GCASH_NAME,
+        number: numVal || DEFAULT_GCASH_NUMBER,
+        payload: payloadVal || '',
+        imageSrc: DEFAULT_GCASH_QR_IMG
+      };
+      applyGcashQrConfig(config);
+      try {
+        localStorage.setItem(GCASH_QR_STORAGE_KEY, JSON.stringify(config));
+      } catch (err) {
+        console.warn('Could not save QR settings:', err);
+      }
+      const editor = document.getElementById('quick-qr-editor');
+      if (editor) editor.classList.add('hidden');
+    }
+
+    function resetDefaultGcashQr() {
+      localStorage.removeItem(GCASH_QR_STORAGE_KEY);
+      applyGcashQrConfig({
+        mode: 'image',
+        name: DEFAULT_GCASH_NAME,
+        number: DEFAULT_GCASH_NUMBER,
+        imageSrc: DEFAULT_GCASH_QR_IMG,
+        isCustomUpload: false
+      });
+      const resetRow = document.getElementById('custom-qr-reset-row');
+      const promptRow = document.getElementById('open-qr-editor-prompt');
+      if (resetRow) resetRow.classList.add('hidden');
+      if (promptRow) promptRow.classList.remove('hidden');
+    }
+
+    // 6. Maya QR Upload & Customization Helpers
+    function renderDefaultMayaSampleQr() {
+      const mayaImg = document.getElementById('maya-qr-img');
+      const genBox = document.getElementById('maya-generated-qr-box');
+      if (mayaImg && !mayaImg.classList.contains('hidden')) return;
+      if (genBox && genBox.innerHTML === '' && typeof QRCode !== 'undefined') {
+        new QRCode(genBox, {
+          text: `MAYA-PERSONAL-QR-${currentOrder.ref || 'PRINTDESK'}`,
+          width: 190,
+          height: 190,
+          colorDark: '#09090b',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      }
+    }
+
+    function handleCustomMayaQrUpload(event) {
+      const file = event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target.result;
+        applyMayaQrConfig({ imageSrc: dataUrl });
+        try {
+          const existing = JSON.parse(localStorage.getItem(MAYA_QR_STORAGE_KEY) || '{}');
+          localStorage.setItem(MAYA_QR_STORAGE_KEY, JSON.stringify({ ...existing, imageSrc: dataUrl }));
+        } catch (err) {
+          console.warn('Could not save Maya QR:', err);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyMayaQrConfig(cfg) {
+      if (!cfg) return;
+      const mayaImg = document.getElementById('maya-qr-img');
+      const placeholder = document.getElementById('maya-placeholder-qr');
+      const nameEl = document.getElementById('maya-account-name-display');
+      const numEl = document.getElementById('maya-account-number-display');
+
+      if (cfg.name && nameEl) nameEl.textContent = cfg.name;
+      if (cfg.number && numEl) numEl.textContent = cfg.number;
+      if (cfg.imageSrc && mayaImg) {
+        mayaImg.src = cfg.imageSrc;
+        mayaImg.classList.remove('hidden');
+        if (placeholder) placeholder.classList.add('hidden');
+      }
+    }
+
+    function toggleMayaEditor() {
+      const editor = document.getElementById('maya-qr-editor');
+      if (editor) editor.classList.toggle('hidden');
+    }
+
+    function applyCustomMayaDetails() {
+      const nameVal = document.getElementById('edit-maya-name')?.value.trim();
+      const numVal = document.getElementById('edit-maya-number')?.value.trim();
+      const existing = JSON.parse(localStorage.getItem(MAYA_QR_STORAGE_KEY) || '{}');
+      const updated = {
+        ...existing,
+        name: nameVal || existing.name || 'AG**S G. (Maya)',
+        number: numVal || existing.number || '0998 377 ••••'
+      };
+      applyMayaQrConfig(updated);
+      try {
+        localStorage.setItem(MAYA_QR_STORAGE_KEY, JSON.stringify(updated));
+      } catch (err) {}
+      toggleMayaEditor();
+    }
+
+    // Restore saved custom GCash & Maya QR settings on page load
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const savedRaw = localStorage.getItem(GCASH_QR_STORAGE_KEY);
+        if (savedRaw) {
+          const savedConfig = JSON.parse(savedRaw);
+          applyGcashQrConfig(savedConfig);
+        }
+        const savedMayaRaw = localStorage.getItem(MAYA_QR_STORAGE_KEY);
+        if (savedMayaRaw) {
+          applyMayaQrConfig(JSON.parse(savedMayaRaw));
+        }
+      } catch (err) {
+        console.warn('Unable to read saved QR from localStorage:', err);
+      }
+    });
+
+    // Fullscreen high-contrast QR overlay controls
+    function openFullscreenQrOverlay() {
+      const overlay = document.getElementById('qr-fullscreen-overlay');
+      if (overlay) {
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      }
+    }
+
+    function closeFullscreenQrOverlay() {
+      const overlay = document.getElementById('qr-fullscreen-overlay');
+      if (overlay) {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }
+    }
+
+    // Seller Setup Guide modal controls
+    function openGuideModal() {
+      const modal = document.getElementById('guide-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeGuideModal() {
+      const modal = document.getElementById('guide-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+  </script>
+</body>
+</html>
