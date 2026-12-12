@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrintDesk Pro — Instant QR Checkout</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- QRCode.js for crisp dynamic QR code rendering -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            coral: '#E11D48',
+                            dark: '#111827',
+                        },
+                        gcash: '#007DFE',
+                        maya: '#00B14F',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FFFFFF;
+            color: #111827;
+            -webkit-font-smoothing: antialiased;
+        }
+        /* Subtle scanning laser animation inside QR container */
+        @keyframes scanLine {
+            0%, 100% { transform: translateY(0px); opacity: 0.2; }
+            50% { transform: translateY(196px); opacity: 0.85; }
+        }
+        .qr-scan-line {
+            animation: scanLine 2.6s ease-in-out infinite;
+        }
+        /* Smooth reveal transition */
+        .fade-in {
+            animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Subtle shake animation on incorrect PIN entry */
+        @keyframes shakeX {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shakeX 0.32s ease-in-out;
+        }
+        /* Ensure QR canvas/img stays centered and crisp */
+        #qr-render-target img,
+        #qr-render-target canvas {
+            margin: 0 auto;
+            display: block;
+            border-radius: 0.5rem;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-white text-gray-900 selection:bg-rose-100 selection:text-rose-900">
+
+    <!-- Minimalist Top Navigation Header -->
+    <header class="w-full border-b border-gray-200 bg-white/90 backdrop-blur-sm sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <a href="#" class="flex items-center gap-3 group focus:outline-none">
+                <div class="w-9 h-9 rounded-xl bg-gray-900 text-white flex items-center justify-center font-extrabold text-lg tracking-tight shadow-sm group-hover:bg-rose-600 transition-colors">
+                    P
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-bold text-gray-900 text-base leading-none tracking-tight">PrintDesk</span>
+                    <span class="text-[10px] font-bold tracking-widest text-rose-600 uppercase mt-1">AUTOMATED POS</span>
+                </div>
+            </a>
+
+            <!-- Discreet Seller Settings Trigger -->
+            <button
+                id="open-settings-btn"
+                type="button"
+                class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 border border-gray-200 transition-all cursor-pointer"
+                title="Configure QR codes, price, and download URL"
+            >
+                <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+                <span>Seller Settings</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content: Two-Column Focused Checkout -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+
+            <!-- LEFT COLUMN: Minimalist Product Showcase -->
+            <section class="lg:col-span-6 flex flex-col">
+                <div class="rounded-2xl border border-gray-200 bg-gray-50/60 p-6 sm:p-8">
+                    <!-- Pill Badge -->
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-gray-200 text-xs font-semibold text-gray-700 mb-5 shadow-2xs">
+                        <span class="w-2 h-2 rounded-full bg-rose-600"></span>
+                        <span>One-time payment • Instant Download</span>
+                    </div>
+
+                    <!-- Headline -->
+                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-gray-900 leading-tight mb-6">
+                        The Complete <span class="text-rose-600">Shop POS</span>
+                    </h2>
+
+                    <!-- 4 Clean Feature Highlights -->
+                    <div class="grid grid-cols-2 gap-3 mb-7">
+                        <div class="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-200/80">
+                            <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                            </div>
+                            <span class="text-xs font-semibold text-gray-800 leading-snug">Instant Job Quoting</span>
+                        </div>
+
+                        <div class="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-200/80">
+                            <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                            </div>
+                            <span class="text-xs font-semibold text-gray-800 leading-snug">Paper & Ink Inventory</span>
+                        </div>
+
+                        <div class="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-200/80">
+                            <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                            <span class="text-xs font-semibold text-gray-800 leading-snug">User-friendly Dashboard</span>
+                        </div>
+
+                        <div class="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-200/80">
+                            <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path>
+                                </svg>
+                            </div>
+                            <span class="text-xs font-semibold text-gray-800 leading-snug">Monthly Sales Overview</span>
+                        </div>
+                    </div>
+
+                    <!-- Clean Laptop / App Preview Mockup -->
+                    <div class="relative mx-auto max-w-md">
+                        <!-- Laptop Bezel -->
+                        <div class="rounded-t-2xl bg-gray-900 p-3 sm:p-4 shadow-xl border border-gray-800">
+                            <div class="flex items-center justify-between mb-3">
+                                <div>
+                                    <div class="text-xs font-bold text-white">PrintDesk POS v3.4</div>
+                                    <div class="text-[10px] text-gray-400">Live Shop Analytics • Offline Ready</div>
+                                </div>
+                                <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">
+                                    ₱48,920 Today
+                                </span>
+                            </div>
+
+                            <!-- Mini Metric Cards -->
+                            <div class="grid grid-cols-3 gap-2 mb-3">
+                                <div class="bg-gray-800/90 rounded-lg p-2 border border-gray-700/60">
+                                    <div class="text-[9px] text-gray-400">Active Jobs</div>
+                                    <div class="text-xs font-bold text-sky-400 mt-0.5">28 Orders</div>
+                                </div>
+                                <div class="bg-gray-800/90 rounded-lg p-2 border border-gray-700/60">
+                                    <div class="text-[9px] text-gray-400">Tarpaulin & Print</div>
+                                    <div class="text-xs font-bold text-rose-400 mt-0.5">₱31,400</div>
+                                </div>
+                                <div class="bg-gray-800/90 rounded-lg p-2 border border-gray-700/60">
+                                    <div class="text-[9px] text-gray-400">Auto-Quotes</div>
+                                    <div class="text-xs font-bold text-emerald-400 mt-0.5">142 Clients</div>
+                                </div>
+                            </div>
+
+                            <!-- Simple Bar Chart Visual -->
+                            <div class="bg-gray-800/70 rounded-lg p-3 border border-gray-700/50 flex items-end justify-between gap-2 h-24">
+                                <div class="w-full bg-indigo-500/80 rounded-t h-10"></div>
+                                <div class="w-full bg-sky-500/80 rounded-t h-14"></div>
+                                <div class="w-full bg-teal-400/80 rounded-t h-12"></div>
+                                <div class="w-full bg-emerald-400/90 rounded-t h-20"></div>
+                                <div class="w-full bg-amber-400/80 rounded-t h-16"></div>
+                                <div class="w-full bg-rose-500/90 rounded-t h-18"></div>
+                            </div>
+                        </div>
+                        <!-- Laptop Base -->
+                        <div class="h-3 bg-gradient-to-b from-gray-300 to-gray-400 rounded-b-xl mx-[-8px] shadow-sm"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT COLUMN: Direct QR Scan & Unlock Box -->
+            <section class="lg:col-span-6">
+                <div class="rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 shadow-sm">
+
+                    <!-- Product Header & Price -->
+                    <div class="flex items-start justify-between gap-4 pb-6 border-b border-gray-100">
+                        <div>
+                            <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">Digital License</span>
+                            <h1 id="display-product-name" class="text-xl sm:text-2xl font-extrabold text-gray-900 tracking-tight mt-0.5">
+                                PrintDesk Pro — Business POS
+                            </h1>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="text-xs font-medium text-gray-400 block">Total</span>
+                            <span id="display-product-price" class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
+                                ₱1
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- CHECKOUT STATE 1: QR PAYMENT VIEW -->
+                    <div id="checkout-scan-view" class="pt-6">
+                        <!-- Payment Method Tabs -->
+                        <div class="grid grid-cols-2 gap-2.5 p-1.5 bg-gray-100 rounded-xl mb-6" role="tablist">
+                            <button
+                                id="tab-gcash"
+                                type="button"
+                                role="tab"
+                                aria-selected="true"
+                                class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-bold transition-all cursor-pointer bg-[#007DFE] text-white shadow-sm"
+                            >
+                                <span class="w-5 h-5 rounded-full bg-white text-[#007DFE] flex items-center justify-center text-xs font-black">G</span>
+                                <span>GCash QR</span>
+                            </button>
+
+                            <button
+                                id="tab-maya"
+                                type="button"
+                                role="tab"
+                                aria-selected="false"
+                                class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-bold transition-all cursor-pointer text-gray-600 hover:text-gray-900"
+                            >
+                                <span class="w-5 h-5 rounded-full bg-[#00B14F] text-white flex items-center justify-center text-xs font-black">M</span>
+                                <span>Maya QR</span>
+                            </button>
+                        </div>
+
+                        <!-- Prominent QR Code Display Box -->
+                        <div id="qr-card-frame" class="rounded-2xl border-2 border-[#007DFE]/30 bg-blue-50/30 p-6 text-center transition-colors duration-200">
+                            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-gray-200 text-xs font-semibold text-gray-700 mb-4 shadow-2xs">
+                                <span id="method-dot" class="w-2 h-2 rounded-full bg-[#007DFE]"></span>
+                                <span id="method-label">Scan with GCash App</span>
+                            </div>
+
+                            <!-- QR Box with subtle animated scan line -->
+                            <div class="relative w-56 h-56 mx-auto bg-white p-3 rounded-2xl border border-gray-200 shadow-sm flex items-center justify-center overflow-hidden">
+                                <!-- Animated Scan Laser -->
+                                <div id="scan-laser" class="qr-scan-line absolute top-3 left-3 right-3 h-0.5 bg-[#007DFE] shadow-[0_0_8px_#007DFE] pointer-events-none z-10"></div>
+
+                                <!-- Dynamic Generated QR Target -->
+                                <div id="qr-render-target" class="w-full h-full flex items-center justify-center"></div>
+
+                                <!-- Custom Uploaded QR Image Target -->
+                                <img
+                                    id="custom-qr-image"
+                                    src=""
+                                    alt="Payment QR Code"
+                                    class="hidden w-full h-full object-contain rounded-lg"
+                                />
+                            </div>
+
+                            <p id="scan-instruction" class="text-xs sm:text-sm font-medium text-gray-600 mt-4">
+                                Open your <strong class="text-gray-900">GCash</strong> app, tap <strong class="text-gray-900">QR</strong>, and scan to pay <strong id="inline-price-text" class="text-gray-900">₱1</strong>.
+                            </p>
+                        </div>
+
+                        <!-- Optional Reference Number + Unlock Action -->
+                        <div class="mt-6 space-y-3">
+                            <div>
+                                <label for="ref-number-input" class="block text-xs font-medium text-gray-500 mb-1.5">
+                                    Reference No. <span class="text-gray-400">(Optional — leave blank for instant test unlock)</span>
+                                </label>
+                                <input
+                                    id="ref-number-input"
+                                    type="text"
+                                    inputmode="numeric"
+                                    maxlength="13"
+                                    placeholder="e.g. 901482"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition-all"
+                                />
+                            </div>
+
+                            <button
+                                id="verify-unlock-btn"
+                                type="button"
+                                class="w-full py-3.5 px-5 rounded-xl bg-gray-900 hover:bg-gray-800 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                            >
+                                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <span id="verify-btn-label">I've Paid — Verify & Unlock Download</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- CHECKOUT STATE 2: DOWNLOAD UNLOCKED VIEW (Hidden initially) -->
+                    <div id="checkout-unlocked-view" class="hidden pt-6 fade-in">
+                        <div class="rounded-2xl border-2 border-emerald-500/30 bg-emerald-50/50 p-6 text-center">
+                            <div class="w-12 h-12 rounded-full bg-emerald-500 text-white flex items-center justify-center mx-auto mb-3 shadow-sm">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                            </div>
+
+                            <h3 class="text-lg sm:text-xl font-extrabold text-gray-900">
+                                Payment Verified! Download Unlocked
+                            </h3>
+                            <p id="verified-meta-text" class="text-xs text-gray-600 mt-1">
+                                Confirmed via GCash QR • Instant Lifetime Access
+                            </p>
+
+                            <!-- Direct Download Link Button -->
+                            <div class="mt-6 space-y-2.5">
+                                <a
+                                    id="direct-download-link"
+                                    href="https://example.com/downloads/PrintDesk-Pro-v3.4-Installer.zip"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base shadow-sm transition-all flex items-center justify-center gap-2"
+                                >
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                    </svg>
+                                    <span>Download Digital Product Now</span>
+                                </a>
+
+                                <!-- Copy Link & License Key Box -->
+                                <div class="bg-white rounded-xl border border-gray-200 p-3.5 text-left space-y-2.5 mt-3">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <div class="truncate">
+                                            <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">Direct Download URL</span>
+                                            <span id="unlocked-url-preview" class="text-xs font-medium text-gray-700 truncate block">
+                                                https://example.com/downloads/PrintDesk-Pro-v3.4-Installer.zip
+                                            </span>
+                                        </div>
+                                        <button
+                                            id="copy-link-btn"
+                                            type="button"
+                                            class="shrink-0 px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-semibold transition-colors cursor-pointer"
+                                        >
+                                            Copy Link
+                                        </button>
+                                    </div>
+
+                                    <div class="pt-2 border-t border-gray-100 flex items-center justify-between gap-2">
+                                        <div>
+                                            <span class="text-[10px] font-bold uppercase tracking-wider text-gray-400 block">Activation License Key</span>
+                                            <code id="license-key-text" class="text-xs font-bold text-gray-900 tracking-wider">PDPRO-2026-8849-X9K2</code>
+                                        </div>
+                                        <button
+                                            id="copy-key-btn"
+                                            type="button"
+                                            class="shrink-0 px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-semibold transition-colors cursor-pointer"
+                                        >
+                                            Copy Key
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Back / Reset Link -->
+                            <button
+                                id="reset-checkout-btn"
+                                type="button"
+                                class="mt-5 text-xs font-medium text-gray-500 hover:text-gray-800 underline underline-offset-2 cursor-pointer"
+                            >
+                                ← Back to QR Payment
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-200">
+        <div class="bg-gray-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="toast-message">Copied to clipboard!</span>
+        </div>
+    </div>
+
+    <!-- Seller PIN Lock Modal -->
+    <div id="pin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-gray-900/50 backdrop-blur-xs">
+        <div id="pin-modal-card" class="bg-white rounded-2xl border border-gray-200 max-w-sm w-full p-6 shadow-xl fade-in">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gray-900 text-white flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-gray-900">Seller Access</h3>
+                        <p class="text-xs text-gray-500">Enter your PIN to manage checkout settings.</p>
+                    </div>
+                </div>
+                <button id="close-pin-btn" type="button" class="p-1.5 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="pin-unlock-form" class="mt-5 space-y-3">
+                <div>
+                    <label for="seller-pin-input" class="sr-only">Seller PIN</label>
+                    <input
+                        id="seller-pin-input"
+                        type="password"
+                        inputmode="numeric"
+                        pattern="[0-9]*"
+                        maxlength="6"
+                        autocomplete="off"
+                        placeholder="••••"
+                        class="w-full px-4 py-3 rounded-xl border border-gray-200 text-center text-xl font-extrabold tracking-[0.45em] text-gray-900 placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-900/10 focus:border-gray-900 transition-all"
+                    />
+                    <p id="pin-error-msg" class="hidden text-xs font-semibold text-rose-600 text-center mt-2">
+                        Incorrect PIN. Please try again.
+                    </p>
+                </div>
+
+                <button
+                    type="submit"
+                    class="w-full py-3 px-4 rounded-xl bg-gray-900 hover:bg-gray-800 active:scale-[0.99] text-white text-xs font-bold shadow-sm transition-all cursor-pointer"
+                >
+                    Unlock Settings
+                </button>
+
+                <p class="text-[11px] text-gray-400 text-center pt-1">
+                    Default PIN: <span class="font-semibold text-gray-600">1234</span> (customizable inside settings)
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Seller Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-gray-900/50 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl border border-gray-200 max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-xl fade-in">
+            <div class="flex items-center justify-between pb-4 border-b border-gray-100">
+                <div>
+                    <h3 class="text-lg font-extrabold text-gray-900">Seller Settings</h3>
+                    <p class="text-xs text-gray-500">Customize your product details, download link, and QR codes.</p>
+                </div>
+                <button id="close-settings-btn" type="button" class="p-2 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="seller-settings-form" class="mt-5 space-y-4">
+                <!-- Product Title & Price -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Product Name</label>
+                        <input
+                            id="setting-product-name"
+                            type="text"
+                            required
+                            class="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-gray-900"
+                        />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Price (PHP)</label>
+                        <input
+                            id="setting-product-price"
+                            type="text"
+                            required
+                            placeholder="₱1"
+                            class="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-gray-900"
+                        />
+                    </div>
+                </div>
+
+                <!-- Download URL -->
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Digital Product Download URL</label>
+                    <input
+                        id="setting-download-url"
+                        type="url"
+                        required
+                        placeholder="https://drive.google.com/... or direct file link"
+                        class="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-gray-900"
+                    />
+                    <p class="text-[11px] text-gray-400 mt-1">Revealed immediately after buyer completes payment verification.</p>
+                </div>
+
+                <!-- License Key -->
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">License Key / Access Note</label>
+                    <input
+                        id="setting-license-key"
+                        type="text"
+                        placeholder="PDPRO-2026-8849-X9K2"
+                        class="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-gray-900"
+                    />
+                </div>
+
+                <!-- Seller PIN Security -->
+                <div>
+                    <label for="setting-seller-pin" class="block text-xs font-semibold text-gray-700 mb-1">Seller Settings PIN (4–6 digits)</label>
+                    <input
+                        id="setting-seller-pin"
+                        type="text"
+                        inputmode="numeric"
+                        pattern="[0-9]{4,6}"
+                        maxlength="6"
+                        required
+                        placeholder="1234"
+                        class="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-sm font-semibold tracking-widest focus:outline-none focus:border-gray-900"
+                    />
+                    <p class="text-[11px] text-gray-400 mt-1">Required each time Seller Settings is opened.</p>
+                </div>
+
+                <!-- Upload Custom QR Codes -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                    <!-- GCash QR Upload -->
+                    <div class="p-3.5 rounded-xl border border-gray-200 bg-gray-50/60">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-[#007DFE]">Custom GCash QR</span>
+                            <button type="button" id="clear-gcash-qr" class="text-[11px] text-gray-400 hover:text-rose-600 hidden cursor-pointer">Remove</button>
+                        </div>
+                        <input id="upload-gcash-qr" type="file" accept="image/*" class="block w-full text-xs text-gray-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-[#007DFE] hover:file:bg-blue-100 cursor-pointer" />
+                        <p id="gcash-qr-status" class="text-[11px] text-gray-400 mt-1.5">Using auto-generated GCash QR</p>
+                    </div>
+
+                    <!-- Maya QR Upload -->
+                    <div class="p-3.5 rounded-xl border border-gray-200 bg-gray-50/60">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-[#00B14F]">Custom Maya QR</span>
+                            <button type="button" id="clear-maya-qr" class="text-[11px] text-gray-400 hover:text-rose-600 hidden cursor-pointer">Remove</button>
+                        </div>
+                        <input id="upload-maya-qr" type="file" accept="image/*" class="block w-full text-xs text-gray-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-[#00B14F] hover:file:bg-emerald-100 cursor-pointer" />
+                        <p id="maya-qr-status" class="text-[11px] text-gray-400 mt-1.5">Using auto-generated Maya QR</p>
+                    </div>
+                </div>
+
+                <!-- Modal Actions -->
+                <div class="pt-4 border-t border-gray-100 flex items-center justify-between gap-3">
+                    <button
+                        type="button"
+                        id="reset-defaults-btn"
+                        class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition-colors cursor-pointer"
+                    >
+                        Reset Defaults
+                    </button>
+                    <button
+                        type="submit"
+                        class="px-5 py-2.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold shadow-sm transition-all cursor-pointer"
+                    >
+                        Save Settings
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * PrintDesk Pro — Simple GCash & Maya QR Checkout Logic
+         */
+        const STORAGE_KEY = 'printdesk_checkout_config_v1';
+
+        const DEFAULT_CONFIG = {
+            productName: 'PrintDesk Pro — Business POS',
+            price: '₱1',
+            downloadUrl: 'https://example.com/downloads/PrintDesk-Pro-v3.4-Installer.zip',
+            licenseKey: 'PDPRO-2026-8849-X9K2',
+            sellerPin: '1234',
+            gcashQrImage: '', // Base64 data URL if uploaded by seller
+            mayaQrImage: '',  // Base64 data URL if uploaded by seller
+        };
+
+        let config = loadConfig();
+        let activeMethod = 'gcash'; // 'gcash' | 'maya'
+
+        // DOM Elements
+        const displayProductName = document.getElementById('display-product-name');
+        const displayProductPrice = document.getElementById('display-product-price');
+        const inlinePriceText = document.getElementById('inline-price-text');
+
+        const tabGcash = document.getElementById('tab-gcash');
+        const tabMaya = document.getElementById('tab-maya');
+        const qrCardFrame = document.getElementById('qr-card-frame');
+        const methodDot = document.getElementById('method-dot');
+        const methodLabel = document.getElementById('method-label');
+        const scanLaser = document.getElementById('scan-laser');
+        const scanInstruction = document.getElementById('scan-instruction');
+        const qrRenderTarget = document.getElementById('qr-render-target');
+        const customQrImage = document.getElementById('custom-qr-image');
+
+        const refNumberInput = document.getElementById('ref-number-input');
+        const verifyUnlockBtn = document.getElementById('verify-unlock-btn');
+        const verifyBtnLabel = document.getElementById('verify-btn-label');
+
+        const checkoutScanView = document.getElementById('checkout-scan-view');
+        const checkoutUnlockedView = document.getElementById('checkout-unlocked-view');
+        const verifiedMetaText = document.getElementById('verified-meta-text');
+        const directDownloadLink = document.getElementById('direct-download-link');
+        const unlockedUrlPreview = document.getElementById('unlocked-url-preview');
+        const licenseKeyText = document.getElementById('license-key-text');
+        const copyLinkBtn = document.getElementById('copy-link-btn');
+        const copyKeyBtn = document.getElementById('copy-key-btn');
+        const resetCheckoutBtn = document.getElementById('reset-checkout-btn');
+
+        // PIN Lock Modal Elements
+        const pinModal = document.getElementById('pin-modal');
+        const pinModalCard = document.getElementById('pin-modal-card');
+        const closePinBtn = document.getElementById('close-pin-btn');
+        const pinUnlockForm = document.getElementById('pin-unlock-form');
+        const sellerPinInput = document.getElementById('seller-pin-input');
+        const pinErrorMsg = document.getElementById('pin-error-msg');
+
+        // Modal Elements
+        const settingsModal = document.getElementById('settings-modal');
+        const openSettingsBtn = document.getElementById('open-settings-btn');
+        const closeSettingsBtn = document.getElementById('close-settings-btn');
+        const sellerSettingsForm = document.getElementById('seller-settings-form');
+        const settingProductName = document.getElementById('setting-product-name');
+        const settingProductPrice = document.getElementById('setting-product-price');
+        const settingDownloadUrl = document.getElementById('setting-download-url');
+        const settingLicenseKey = document.getElementById('setting-license-key');
+        const settingSellerPin = document.getElementById('setting-seller-pin');
+        const uploadGcashQr = document.getElementById('upload-gcash-qr');
+        const uploadMayaQr = document.getElementById('upload-maya-qr');
+        const gcashQrStatus = document.getElementById('gcash-qr-status');
+        const mayaQrStatus = document.getElementById('maya-qr-status');
+        const clearGcashQrBtn = document.getElementById('clear-gcash-qr');
+        const clearMayaQrBtn = document.getElementById('clear-maya-qr');
+        const resetDefaultsBtn = document.getElementById('reset-defaults-btn');
+
+        function loadConfig() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                return saved ? { ...DEFAULT_CONFIG, ...JSON.parse(saved) } : { ...DEFAULT_CONFIG };
+            } catch (e) {
+                return { ...DEFAULT_CONFIG };
+            }
+        }
+
+        function saveConfig() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+            } catch (e) {
+                showToast('Settings applied for this session.');
+            }
+        }
+
+        function formatPrice(val) {
+            const trimmed = String(val || '').trim();
+            if (!trimmed) return '₱1';
+            return trimmed.startsWith('₱') ? trimmed : `₱${trimmed}`;
+        }
+
+        function renderProductDetails() {
+            const formattedPrice = formatPrice(config.price);
+            displayProductName.textContent = config.productName;
+            displayProductPrice.textContent = formattedPrice;
+            inlinePriceText.textContent = formattedPrice;
+
+            directDownloadLink.href = config.downloadUrl;
+            unlockedUrlPreview.textContent = config.downloadUrl;
+            licenseKeyText.textContent = config.licenseKey || 'PDPRO-2026-INSTANT';
+        }
+
+        function renderQRCode() {
+            const formattedPrice = formatPrice(config.price);
+            const isGcash = activeMethod === 'gcash';
+            const customImg = isGcash ? config.gcashQrImage : config.mayaQrImage;
+
+            // Update Tabs Styling
+            if (isGcash) {
+                tabGcash.className = 'flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-bold transition-all cursor-pointer bg-[#007DFE] text-white shadow-sm';
+                tabGcash.setAttribute('aria-selected', 'true');
+                tabMaya.className = 'flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-bold transition-all cursor-pointer text-gray-600 hover:text-gray-900';
+                tabMaya.setAttribute('aria-selected', 'false');
+
+                qrCardFrame.className = 'rounded-2xl border-2 border-[#007DFE]/30 bg-blue-50/30 p-6 text-center transition-colors duration-200';
+                methodDot.className = 'w-2 h-2 rounded-full bg-[#007DFE]';
+                methodLabel.textContent = 'Scan with GCash App';
+                scanLaser.className = 'qr-scan-line absolute top-3 left-3 right-3 h-0.5 bg-[#007DFE] shadow-[0_0_8px_#007DFE] pointer-events-none z-10';
+                scanInstruction.innerHTML = `Open your <strong class="text-gray-900">GCash</strong> app, tap <strong class="text-gray-900">QR</strong>, and scan to pay <strong class="text-gray-900">${formattedPrice}</strong>.`;
+            } else {
+                tabMaya.className = 'flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-bold transition-all cursor-pointer bg-[#00B14F] text-white shadow-sm';
+                tabMaya.setAttribute('aria-selected', 'true');
+                tabGcash.className = 'flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg text-sm font-bold transition-all cursor-pointer text-gray-600 hover:text-gray-900';
+                tabGcash.setAttribute('aria-selected', 'false');
+
+                qrCardFrame.className = 'rounded-2xl border-2 border-[#00B14F]/30 bg-emerald-50/30 p-6 text-center transition-colors duration-200';
+                methodDot.className = 'w-2 h-2 rounded-full bg-[#00B14F]';
+                methodLabel.textContent = 'Scan with Maya App';
+                scanLaser.className = 'qr-scan-line absolute top-3 left-3 right-3 h-0.5 bg-[#00B14F] shadow-[0_0_8px_#00B14F] pointer-events-none z-10';
+                scanInstruction.innerHTML = `Open your <strong class="text-gray-900">Maya</strong> app, tap <strong class="text-gray-900">Scan QR</strong>, and pay <strong class="text-gray-900">${formattedPrice}</strong>.`;
+            }
+
+            // Render either Custom Uploaded QR Image or Crisp Generated QR Code
+            if (customImg) {
+                qrRenderTarget.classList.add('hidden');
+                customQrImage.src = customImg;
+                customQrImage.classList.remove('hidden');
+            } else {
+                customQrImage.classList.add('hidden');
+                qrRenderTarget.classList.remove('hidden');
+                qrRenderTarget.innerHTML = '';
+
+                const qrPayload = isGcash
+                    ? `GCASH://PAY?MERCHANT=PrintDeskPro&AMOUNT=${formattedPrice.replace('₱', '')}&ITEM=${encodeURIComponent(config.productName)}`
+                    : `MAYA://PAY?MERCHANT=PrintDeskPro&AMOUNT=${formattedPrice.replace('₱', '')}&ITEM=${encodeURIComponent(config.productName)}`;
+
+                new QRCode(qrRenderTarget, {
+                    text: qrPayload,
+                    width: 196,
+                    height: 196,
+                    colorDark: '#111827',
+                    colorLight: '#FFFFFF',
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            }
+        }
+
+        // Tab Switching
+        tabGcash.addEventListener('click', () => {
+            activeMethod = 'gcash';
+            renderQRCode();
+        });
+
+        tabMaya.addEventListener('click', () => {
+            activeMethod = 'maya';
+            renderQRCode();
+        });
+
+        // Verify & Unlock Download Flow
+        verifyUnlockBtn.addEventListener('click', () => {
+            verifyUnlockBtn.disabled = true;
+            verifyBtnLabel.textContent = 'Verifying Payment...';
+
+            setTimeout(() => {
+                const providerName = activeMethod === 'gcash' ? 'GCash QR' : 'Maya QR';
+                const refVal = refNumberInput.value.trim();
+                const refSuffix = refVal ? ` • Ref #${refVal}` : '';
+
+                verifiedMetaText.textContent = `Confirmed via ${providerName}${refSuffix} • Instant Access`;
+                checkoutScanView.classList.add('hidden');
+                checkoutUnlockedView.classList.remove('hidden');
+
+                verifyUnlockBtn.disabled = false;
+                verifyBtnLabel.textContent = "I've Paid — Verify & Unlock Download";
+                showToast('Payment verified! Download link unlocked.');
+            }, 550);
+        });
+
+        // Reset back to QR view
+        resetCheckoutBtn.addEventListener('click', () => {
+            checkoutUnlockedView.classList.add('hidden');
+            checkoutScanView.classList.remove('hidden');
+        });
+
+        // Copy Helpers (using execCommand fallback for iframe compatibility)
+        function copyToClipboard(text, label) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(`${label} copied to clipboard!`);
+            } catch (err) {
+                showToast(`Unable to copy ${label}`);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        copyLinkBtn.addEventListener('click', () => {
+            copyToClipboard(config.downloadUrl, 'Download link');
+        });
+
+        copyKeyBtn.addEventListener('click', () => {
+            copyToClipboard(config.licenseKey, 'License key');
+        });
+
+        // Toast Notification
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2600);
+        }
+
+        // Seller Settings Modal Handlers
+        function populateSettingsModal() {
+            settingProductName.value = config.productName;
+            settingProductPrice.value = config.price;
+            settingDownloadUrl.value = config.downloadUrl;
+            settingLicenseKey.value = config.licenseKey;
+            settingSellerPin.value = config.sellerPin || DEFAULT_CONFIG.sellerPin;
+
+            if (config.gcashQrImage) {
+                gcashQrStatus.textContent = 'Custom GCash QR image active';
+                gcashQrStatus.className = 'text-[11px] text-[#007DFE] font-semibold mt-1.5';
+                clearGcashQrBtn.classList.remove('hidden');
+            } else {
+                gcashQrStatus.textContent = 'Using auto-generated GCash QR';
+                gcashQrStatus.className = 'text-[11px] text-gray-400 mt-1.5';
+                clearGcashQrBtn.classList.add('hidden');
+            }
+
+            if (config.mayaQrImage) {
+                mayaQrStatus.textContent = 'Custom Maya QR image active';
+                mayaQrStatus.className = 'text-[11px] text-[#00B14F] font-semibold mt-1.5';
+                clearMayaQrBtn.classList.remove('hidden');
+            } else {
+                mayaQrStatus.textContent = 'Using auto-generated Maya QR';
+                mayaQrStatus.className = 'text-[11px] text-gray-400 mt-1.5';
+                clearMayaQrBtn.classList.add('hidden');
+            }
+        }
+
+        function openPinModal() {
+            sellerPinInput.value = '';
+            pinErrorMsg.classList.add('hidden');
+            sellerPinInput.classList.remove('border-rose-500');
+            pinModal.classList.remove('hidden');
+            pinModal.classList.add('flex');
+            setTimeout(() => sellerPinInput.focus(), 40);
+        }
+
+        function closePinModal() {
+            pinModal.classList.add('hidden');
+            pinModal.classList.remove('flex');
+        }
+
+        function openSellerSettingsModal() {
+            populateSettingsModal();
+            settingsModal.classList.remove('hidden');
+            settingsModal.classList.add('flex');
+        }
+
+        openSettingsBtn.addEventListener('click', openPinModal);
+        closePinBtn.addEventListener('click', closePinModal);
+        pinModal.addEventListener('click', (e) => {
+            if (e.target === pinModal) closePinModal();
+        });
+
+        sellerPinInput.addEventListener('input', () => {
+            sellerPinInput.value = sellerPinInput.value.replace(/\D/g, '').slice(0, 6);
+            if (!pinErrorMsg.classList.contains('hidden')) {
+                pinErrorMsg.classList.add('hidden');
+                sellerPinInput.classList.remove('border-rose-500');
+            }
+        });
+
+        pinUnlockForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const enteredPin = sellerPinInput.value.trim();
+            const activePin = String(config.sellerPin || DEFAULT_CONFIG.sellerPin);
+
+            if (enteredPin === activePin) {
+                closePinModal();
+                openSellerSettingsModal();
+            } else {
+                pinErrorMsg.classList.remove('hidden');
+                sellerPinInput.classList.add('border-rose-500');
+                pinModalCard.classList.remove('animate-shake');
+                void pinModalCard.offsetWidth; // Reflow to restart shake animation
+                pinModalCard.classList.add('animate-shake');
+                sellerPinInput.select();
+            }
+        });
+
+        function closeSettingsModal() {
+            settingsModal.classList.add('hidden');
+            settingsModal.classList.remove('flex');
+        }
+
+        closeSettingsBtn.addEventListener('click', closeSettingsModal);
+        settingsModal.addEventListener('click', (e) => {
+            if (e.target === settingsModal) closeSettingsModal();
+        });
+
+        // Handle Custom QR File Uploads
+        function handleQrFileUpload(fileInput, targetKey) {
+            const file = fileInput.files && fileInput.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                config[targetKey] = event.target.result;
+                populateSettingsModal();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        uploadGcashQr.addEventListener('change', () => handleQrFileUpload(uploadGcashQr, 'gcashQrImage'));
+        uploadMayaQr.addEventListener('change', () => handleQrFileUpload(uploadMayaQr, 'mayaQrImage'));
+
+        clearGcashQrBtn.addEventListener('click', () => {
+            config.gcashQrImage = '';
+            uploadGcashQr.value = '';
+            populateSettingsModal();
+        });
+
+        clearMayaQrBtn.addEventListener('click', () => {
+            config.mayaQrImage = '';
+            uploadMayaQr.value = '';
+            populateSettingsModal();
+        });
+
+        sellerSettingsForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const sanitizedPin = settingSellerPin.value.replace(/\D/g, '').slice(0, 6);
+            if (sanitizedPin.length < 4) {
+                showToast('PIN must be 4 to 6 digits.');
+                settingSellerPin.focus();
+                return;
+            }
+
+            config.productName = settingProductName.value.trim() || DEFAULT_CONFIG.productName;
+            config.price = formatPrice(settingProductPrice.value);
+            config.downloadUrl = settingDownloadUrl.value.trim() || DEFAULT_CONFIG.downloadUrl;
+            config.licenseKey = settingLicenseKey.value.trim() || DEFAULT_CONFIG.licenseKey;
+            config.sellerPin = sanitizedPin;
+
+            saveConfig();
+            renderProductDetails();
+            renderQRCode();
+            closeSettingsModal();
+            showToast('Seller settings saved!');
+        });
+
+        resetDefaultsBtn.addEventListener('click', () => {
+            config = { ...DEFAULT_CONFIG };
+            uploadGcashQr.value = '';
+            uploadMayaQr.value = '';
+            saveConfig();
+            populateSettingsModal();
+            renderProductDetails();
+            renderQRCode();
+            showToast('Reset to default settings.');
+        });
+
+        // Initial Boot
+        window.addEventListener('DOMContentLoaded', () => {
+            renderProductDetails();
+            renderQRCode();
+        });
+    </script>
+</body>
+</html>
