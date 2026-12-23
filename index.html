@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Get Shit Done (GSD)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans / Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            indigoHero: '#4A3B8F',
+            navySheet: '#1E2235',
+            pinkAccent: '#E93B77',
+            cyanAccent: '#37C5C8',
+            lavenderSoft: '#F4F3FA',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-out-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur-fast: 0.18s;
+      --dur-mid: 0.3s;
+      --dur-slow: 0.42s;
+      --hero-gradient: linear-gradient(145deg, #5646A1 0%, #4A3B8F 60%, #3E307A 100%);
+      --hero-shadow: rgba(74, 59, 143, 0.28);
+      --accent-primary: #4A3B8F;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #fde2c4 0%, #f8d4b4 50%, #fbe7d3 100%);
+      color: #1E2235;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* Sleek white phone shell matching reference */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: 100vh;
+      height: 100dvh;
+      background-color: #FFFFFF;
+      color: #1E2235;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 28px 70px rgba(30, 34, 53, 0.16);
+      transform: translate3d(0, 0, 0);
+    }
+
+    @media (min-width: 460px) {
+      body {
+        padding: 18px 0;
+        align-items: center;
+      }
+      .app-shell {
+        height: min(920px, calc(100dvh - 36px));
+        border-radius: 32px;
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        overflow: hidden;
+      }
+    }
+
+    /* Scrollable area above bottom nav */
+    .app-scroll {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .app-scroll::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    /* Subtle scrollbar for Scratchpad (hidden) */
+    .subtle-scroll {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .subtle-scroll::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    /* Hero Indigo "Today" card */
+    .hero-indigo {
+      background: var(--hero-gradient);
+      color: #FFFFFF;
+      border-radius: 20px;
+      box-shadow: 0 14px 28px var(--hero-shadow);
+    }
+
+    /* Stat mini cards */
+    .stat-mini {
+      background: #FFFFFF;
+      border: 1px solid #EEEFF5;
+      border-radius: 18px;
+      box-shadow: 0 6px 18px rgba(30, 34, 53, 0.05);
+    }
+
+    /* Deep Navy bottom task sheet (Reminder List from screenshot) */
+    .navy-sheet {
+      background: #1E2235;
+      color: #FFFFFF;
+      border-radius: 28px 28px 0 0;
+      box-shadow: 0 -10px 30px rgba(30, 34, 53, 0.14);
+    }
+
+    /* Task row inside navy sheet */
+    .task-row {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      color: #FFFFFF;
+      transform: translate3d(0, 0, 0);
+      will-change: transform, opacity;
+      transition: transform var(--dur-fast) var(--ease-spring),
+                  background-color var(--dur-fast) var(--ease-out-smooth),
+                  border-color var(--dur-fast) var(--ease-out-smooth),
+                  opacity var(--dur-fast) var(--ease-out-smooth);
+    }
+    .task-row:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+    .task-row:active {
+      transform: translate3d(0, 0, 0) scale(0.98);
+    }
+    .task-row.completed {
+      opacity: 0.65;
+    }
+
+    /* Light card style for widgets & non-navy views */
+    .light-card {
+      background: #FFFFFF;
+      border: 1px solid #ECECF4;
+      border-radius: 20px;
+      box-shadow: 0 8px 24px rgba(30, 34, 53, 0.05);
+      color: #1E2235;
+    }
+
+    /* Swipe-to-delete wrapper */
+    .task-swipe-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+    }
+    .task-swipe-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 18px;
+      background: linear-gradient(90deg, rgba(233, 59, 119, 0.3) 0%, #E93B77 100%);
+      color: #FFFFFF;
+      border-radius: 18px;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .task-swipe-wrap .task-row {
+      position: relative;
+      z-index: 1;
+      touch-action: pan-y;
+      user-select: none;
+    }
+
+    /* Horizontal scrollbars hidden cleanly */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .scroll-strip {
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+      cursor: grab;
+      user-select: none;
+      touch-action: pan-x;
+    }
+    .scroll-strip.dragging { cursor: grabbing; scroll-behavior: auto; }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      background: #1E2235;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Sliding Upcoming Task Pop-up */
+    .upcoming-popup {
+      transform: translate3d(0, 150%, 0);
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+      transition: transform var(--dur-slow) var(--ease-spring), opacity var(--dur-mid) var(--ease-out-smooth);
+    }
+    .upcoming-popup.open {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Modals */
+    .sheet-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity;
+      transition: opacity var(--dur-mid) var(--ease-out-smooth);
+    }
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .sheet-panel {
+      transform: translate3d(0, 100%, 0);
+      will-change: transform;
+      transition: transform var(--dur-slow) var(--ease-spring);
+    }
+    .sheet-backdrop.open .sheet-panel {
+      transform: translate3d(0, 0, 0);
+    }
+
+    .calendar-modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity;
+      transition: opacity var(--dur-mid) var(--ease-out-smooth);
+    }
+    .calendar-modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .calendar-modal-panel {
+      transform: translate3d(0, 12px, 0) scale(0.94);
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: transform var(--dur-mid) var(--ease-spring), opacity var(--dur-fast) var(--ease-out-smooth);
+      background: #FFFFFF;
+      border: 1px solid #ECECF4;
+      color: #1E2235;
+      box-shadow: 0 24px 60px rgba(30, 34, 53, 0.22);
+    }
+    .calendar-modal-backdrop.open .calendar-modal-panel {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+    }
+
+    /* Smooth view & widget entrance animation (no position shift) */
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: scale(0.992);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    .view-enter {
+      animation: fadeSlideIn var(--dur-mid) var(--ease-spring) both;
+      will-change: transform, opacity;
+    }
+    .upcoming-popup.open {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Custom Select */
+    select.custom-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%234A3B8F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      background-size: 16px 16px;
+      padding-right: 40px !important;
+    }
+
+    /* Pomodoro Dial */
+    .pomo-switcher {
+      background: #F4F3FA;
+      border: 1px solid #ECEAF6;
+    }
+    .pomo-mode.active {
+      background: var(--accent-primary);
+      color: #FFFFFF;
+    }
+    /* Global theme color overrides for accent classes */
+    .text-\[\#4A3B8F\] { color: var(--accent-primary) !important; }
+    .bg-\[\#4A3B8F\] { background-color: var(--accent-primary) !important; }
+    .border-\[\#4A3B8F\] { border-color: var(--accent-primary) !important; }
+    .focus\:border-\[\#4A3B8F\]:focus { border-color: var(--accent-primary) !important; }
+    #hero-progress-bar {
+      background: linear-gradient(90deg, var(--accent-primary) 0%, #E93B77 55%, #37C5C8 100%) !important;
+    }
+    .pomo-dial-outer {
+      background: #F4F3FA;
+      border: 1px solid #E8E6F5;
+      box-shadow: 0 18px 40px rgba(74, 59, 143, 0.14);
+      cursor: pointer;
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
+      transition: transform var(--dur-fast) var(--ease-spring);
+    }
+    .pomo-dial-outer:active { transform: translate3d(0, 0, 0) scale(0.95); }
+
+    /* Bottom navigation icon wiggle on click */
+    @keyframes navIconWiggle {
+      0%   { transform: rotate(0deg) scale(1); }
+      20%  { transform: rotate(-14deg) scale(1.12); }
+      40%  { transform: rotate(12deg) scale(1.12); }
+      60%  { transform: rotate(-8deg) scale(1.06); }
+      80%  { transform: rotate(5deg) scale(1.02); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    .nav-btn.wiggle svg {
+      animation: navIconWiggle 0.45s var(--ease-spring);
+    }
+
+    /* Pending notification bell ring animation */
+    @keyframes bellRing {
+      0%, 100% { transform: rotate(0deg); }
+      15% { transform: rotate(14deg); }
+      30% { transform: rotate(-12deg); }
+      45% { transform: rotate(8deg); }
+      60% { transform: rotate(-6deg); }
+      75% { transform: rotate(3deg); }
+    }
+    .bell-ring {
+      animation: bellRing 1.6s ease-in-out infinite;
+      transform-origin: top center;
+    }
+
+    /* =====================================================================
+       OPTIONAL DARK MODE (when toggled via Sun/Moon button)
+       ===================================================================== */
+    html.dark body {
+      background: radial-gradient(circle at top, #22253A 0%, #10121E 75%);
+    }
+    html.dark .app-shell {
+      background-color: #141726;
+      color: #F8FAFC;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    html.dark .surface-lavender,
+    html.dark .stat-mini,
+    html.dark .light-card {
+      background: #1E2235;
+      border-color: rgba(255, 255, 255, 0.08);
+      color: #F8FAFC;
+    }
+    html.dark .calendar-modal-panel {
+      background: #1E2235;
+      border-color: rgba(255, 255, 255, 0.12);
+      color: #F8FAFC;
+    }
+    html.dark .pomo-switcher,
+    html.dark .pomo-dial-outer {
+      background: #1E2235;
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    html.dark .pomo-dial-inner {
+      background: #141726;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- Scrollable Main Area -->
+    <div class="app-scroll no-scrollbar">
+
+      <!-- TOP APP BAR -->
+      <header class="sticky top-0 z-10 bg-white/95 dark:bg-[#141726]/95 backdrop-blur-md px-5 pt-5 pb-3 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-end gap-2.5 flex-wrap min-w-0">
+          <span id="top-live-clock" class="text-[56px] font-extrabold tracking-tight text-[#4A3B8F] dark:text-indigo-300 tabular-nums leading-none">0:00:00</span>
+          <p id="header-date" class="text-xs font-semibold text-slate-400 dark:text-slate-300 mb-1.5 whitespace-nowrap cursor-pointer hover:text-[#4A3B8F] dark:hover:text-indigo-300 transition">Today</p>
+        </div>
+
+        <div class="flex items-center justify-end shrink-0">
+          <button id="btn-theme-toggle" type="button" aria-label="Toggle theme" title="Toggle Light / Dark Mode"
+            class="w-10 h-10 rounded-xl bg-[#F4F3FA] dark:bg-white/10 text-[#4A3B8F] dark:text-amber-300 flex items-center justify-center active:scale-95 transition">
+            <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4" /><path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+            </svg>
+            <svg id="icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEW: HOME / DASHBOARD -->
+      <section id="view-home" class="flex-1 flex flex-col">
+
+        <div class="px-5">
+          <!-- APP TITLE ABOVE PURPLE BOX + INLINE SEARCH ICON -->
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <h1 class="text-[19px] font-extrabold tracking-tight text-[#1E2235] dark:text-white leading-none truncate">Get Shit Done</h1>
+              <span id="net-status" class="inline-flex items-center gap-1.5 text-[10px] font-semibold text-[#37C5C8] bg-[#37C5C8]/12 px-2.5 py-1 rounded-full shrink-0">
+                <span id="net-dot" class="w-1.5 h-1.5 rounded-full bg-[#37C5C8]"></span>
+                <span id="net-label">Online</span>
+              </span>
+            </div>
+            <button type="button" id="btn-search-toggle" aria-label="Search tasks" title="Search Tasks"
+              class="p-1.5 text-[#4A3B8F] dark:text-indigo-300 flex items-center justify-center shrink-0 active:scale-95 transition">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7" /><path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- COLLAPSIBLE SEARCH AGENDA BOX -->
+          <div id="search-bar-wrap" class="hidden surface-lavender p-2.5 mb-3.5">
+            <div class="flex items-center gap-2 bg-white dark:bg-[#141726] rounded-xl px-3 py-2 border border-[#ECEAF6] dark:border-white/10">
+              <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="7" /><path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+              </svg>
+              <input id="search-input" type="text" placeholder="Look for the agenda..."
+                class="w-full bg-transparent text-xs text-[#1E2235] dark:text-white placeholder-slate-400 focus:outline-none" />
+              <button id="btn-search-clear" type="button" class="text-[11px] font-semibold text-[#E93B77] hidden">Clear</button>
+            </div>
+          </div>
+
+          <!-- BENTO HERO GRID (Indigo Today Card + Completed & Pending Mini Cards) -->
+          <div class="grid grid-cols-12 gap-3 mb-4">
+            <!-- Left: Deep Indigo "Today" Card -->
+            <div class="hero-indigo col-span-6 p-4 flex flex-col justify-between min-h-[148px] relative overflow-hidden">
+              <div class="flex items-center justify-between">
+                <div class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center">
+                  <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="13" r="7" /><path stroke-linecap="round" d="M12 10v3l2 1.5M9 3h6" />
+                  </svg>
+                </div>
+                <span id="hero-percent" class="text-xs font-bold bg-white/20 px-2 py-0.5 rounded-full">0%</span>
+              </div>
+              <div class="mt-3">
+                <h2 id="hero-label" class="text-[22px] font-bold leading-tight mt-0.5">Today</h2>
+                <p id="hero-counts" class="text-[11px] text-white/80 font-medium mt-1">0 / 0 done</p>
+              </div>
+            </div>
+
+            <!-- Right: Completed & Pending Cards -->
+            <div class="col-span-6 flex flex-col gap-3">
+              <div class="stat-mini flex-1 p-3.5 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-[#37C5C8]/15 text-[#37C5C8] flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" /><path stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.5l2.5 2.5 4.5-5" />
+                  </svg>
+                </div>
+                <div>
+                  <div id="stat-done-num" class="text-[18px] font-bold leading-none text-[#1E2235] dark:text-white">0</div>
+                  <div class="text-[11px] text-slate-400 font-medium mt-1">Completed</div>
+                </div>
+              </div>
+
+              <div class="stat-mini flex-1 p-3.5 flex items-center gap-3 cursor-pointer active:scale-95 transition" id="card-pending-stat" title="View pending tasks">
+                <div class="w-9 h-9 rounded-xl bg-[#E93B77]/15 text-[#E93B77] flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <div>
+                  <div id="stat-pending-num" class="text-[18px] font-bold leading-none text-[#1E2235] dark:text-white">0</div>
+                  <div class="text-[11px] text-slate-400 font-medium mt-1">Pending</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PROGRESS BAR -->
+          <div class="w-full h-1.5 rounded-full bg-[#ECEAF6] dark:bg-white/10 overflow-hidden mb-5">
+            <div id="hero-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#4A3B8F] via-[#E93B77] to-[#37C5C8] transition-all duration-300" style="width: 0%;"></div>
+          </div>
+
+          <!-- DATE STRIP + PICK DATE -->
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-[14px] font-bold text-[#1E2235] dark:text-white">Schedule</h2>
+            <button type="button" id="btn-open-calendar" title="Open Calendar Picker"
+              class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#4A3B8F] dark:text-indigo-300 bg-[#F4F3FA] dark:bg-white/10 px-3 py-1.5 rounded-full active:scale-95 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="18" rx="3" /><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18" />
+              </svg>
+              <span id="picker-label">Pick date</span>
+            </button>
+            <input id="date-picker-input" type="date" class="sr-only" aria-hidden="true" tabindex="-1" />
+          </div>
+
+          <div id="date-strip" class="scroll-strip flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-3.5"></div>
+
+          <!-- CATEGORY FILTER CHIPS -->
+          <div id="category-strip" class="scroll-strip flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-2"></div>
+        </div>
+
+        <!-- DEEP NAVY BOTTOM SHEET: REMINDER / TASK LIST -->
+        <div class="navy-sheet flex-1 px-5 pt-4 pb-6 mt-1">
+          <div class="w-10 h-1 rounded-full bg-white/20 mx-auto mb-3"></div>
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 id="list-heading" class="text-[16px] font-bold text-white leading-tight">Reminder List</h2>
+              <p class="text-[11px] text-white/55 font-medium">Pending & completed tasks</p>
+            </div>
+            <button id="btn-clear-completed" type="button"
+              class="text-[11px] font-semibold text-[#37C5C8] hover:text-white transition px-2.5 py-1 rounded-full bg-white/10">
+              Clear done
+            </button>
+          </div>
+
+          <div id="task-list" class="flex flex-col gap-2"></div>
+
+          <!-- EMPTY STATE -->
+          <div id="empty-state" class="hidden task-row p-5 text-center">
+            <p class="text-sm font-semibold text-white">No tasks for this day</p>
+            <p class="text-xs text-white/55 mt-1 mb-3">Tap below to create a new reminder.</p>
+            <button id="btn-empty-add" type="button"
+              class="inline-flex items-center gap-1.5 bg-[#E93B77] text-white text-xs font-semibold px-4 py-2 rounded-full active:scale-95 transition">
+              + Add Task
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- VIEW: ALERTS / UPCOMING -->
+      <section id="view-alerts" class="hidden px-5 pt-2">
+        <div class="hero-indigo p-5 mb-4">
+          <p class="text-xs text-white/75 font-medium">Upcoming Focus</p>
+          <h2 id="upcoming-count-title" class="text-2xl font-bold mt-1">0 pending</h2>
+          <p class="text-xs text-white/70 mt-1">Tasks due across all dates.</p>
+        </div>
+        <div class="navy-sheet p-4 rounded-3xl">
+          <div id="upcoming-list" class="flex flex-col gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- VIEW: STATS / PROGRESS -->
+      <section id="view-stats" class="hidden px-5 pt-2 pb-6">
+        <!-- Profile Header Bar -->
+        <div class="flex items-center justify-between mb-4">
+          <button type="button" id="profile-back-btn" aria-label="Back to Home" title="Back"
+            class="w-9 h-9 rounded-xl bg-[#F4F3FA] dark:bg-white/10 text-[#4A3B8F] dark:text-white flex items-center justify-center active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+          </button>
+          <h2 class="text-[16px] font-bold text-[#1E2235] dark:text-white">My Profile</h2>
+          <button type="button" id="profile-settings-btn" aria-label="Settings" title="Settings"
+            class="w-9 h-9 rounded-xl bg-[#F4F3FA] dark:bg-white/10 text-[#4A3B8F] dark:text-white flex items-center justify-center active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Profile Hero Card (Matches app's Indigo theme) -->
+        <div class="hero-indigo p-5 mb-4 flex items-center gap-4">
+          <div class="relative shrink-0">
+            <img id="profile-avatar-img" src="https://placehold.co/160x160/1E2235/FFFFFF?text=JK" alt="Profile avatar"
+              class="w-20 h-20 rounded-full object-cover border-2 border-white/30 bg-[#1E2235]" />
+            <label for="profile-avatar-input" title="Change Photo"
+              class="absolute -bottom-0.5 -right-0.5 w-7 h-7 rounded-full bg-white text-[#4A3B8F] shadow-md flex items-center justify-center cursor-pointer active:scale-90 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+            </label>
+            <input id="profile-avatar-input" type="file" accept="image/*" class="sr-only" />
+          </div>
+          <div class="min-w-0 flex-1">
+            <h3 id="profile-name-display" class="text-lg font-bold text-white leading-tight truncate">Jhonson King</h3>
+            <p id="profile-email-display" class="text-xs text-white/75 truncate mt-0.5">jhonking@gmail.com</p>
+            <button type="button" id="btn-edit-profile"
+              class="mt-3 px-4 py-1.5 rounded-xl bg-[#37C5C8] text-[#1E2235] text-xs font-bold shadow-md active:scale-95 transition">
+              Edit Profile
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline Edit Profile Panel -->
+        <form id="profile-edit-form" class="hidden light-card p-4 mb-4 flex flex-col gap-2.5">
+          <p class="text-xs font-bold uppercase tracking-wider text-[#4A3B8F] dark:text-indigo-300">Update Details</p>
+          <input id="profile-name-input" type="text" required placeholder="Full Name"
+            class="w-full bg-[#F4F3FA] dark:bg-white/10 border border-[#ECEAF6] dark:border-white/10 rounded-xl px-3.5 py-2 text-sm text-[#1E2235] dark:text-white focus:outline-none focus:border-[#4A3B8F]" />
+          <input id="profile-email-input" type="email" required placeholder="Email Address"
+            class="w-full bg-[#F4F3FA] dark:bg-white/10 border border-[#ECEAF6] dark:border-white/10 rounded-xl px-3.5 py-2 text-sm text-[#1E2235] dark:text-white focus:outline-none focus:border-[#4A3B8F]" />
+          <div class="flex gap-2 mt-1">
+            <button type="button" id="btn-cancel-profile" class="flex-1 py-2 rounded-xl bg-[#F4F3FA] dark:bg-white/10 text-xs font-semibold text-slate-500 dark:text-white">Cancel</button>
+            <button type="submit" class="flex-1 py-2 rounded-xl bg-[#4A3B8F] text-white text-xs font-semibold">Save</button>
+          </div>
+        </form>
+
+        <!-- Profile Menu Group 1 -->
+        <div class="light-card overflow-hidden mb-3">
+          <button type="button" id="profile-theme-color-btn" class="w-full px-4 py-3.5 flex items-center justify-between border-b border-[#ECEAF6] dark:border-white/10 active:bg-[#F4F3FA] dark:active:bg-white/5 transition">
+            <span class="flex items-center gap-3 text-sm font-semibold">
+              <span id="profile-theme-swatch" class="w-5 h-5 rounded-full border-2 border-white shadow-sm shrink-0" style="background:#4A3B8F;"></span>
+              Theme Color
+            </span>
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <div id="profile-theme-picker" class="hidden px-4 py-3 bg-[#F4F3FA]/60 dark:bg-white/5 border-b border-[#ECEAF6] dark:border-white/10">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">Choose a theme color</p>
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" data-theme-color="indigo" title="Indigo" class="theme-swatch-btn w-9 h-9 rounded-full bg-[#4A3B8F] ring-2 ring-offset-2 ring-transparent active:scale-90 transition"></button>
+              <button type="button" data-theme-color="ocean" title="Ocean" class="theme-swatch-btn w-9 h-9 rounded-full bg-[#0284C7] ring-2 ring-offset-2 ring-transparent active:scale-90 transition"></button>
+              <button type="button" data-theme-color="emerald" title="Emerald" class="theme-swatch-btn w-9 h-9 rounded-full bg-[#059669] ring-2 ring-offset-2 ring-transparent active:scale-90 transition"></button>
+              <button type="button" data-theme-color="sunset" title="Sunset" class="theme-swatch-btn w-9 h-9 rounded-full bg-[#EA580C] ring-2 ring-offset-2 ring-transparent active:scale-90 transition"></button>
+              <button type="button" data-theme-color="rose" title="Rose" class="theme-swatch-btn w-9 h-9 rounded-full bg-[#E93B77] ring-2 ring-offset-2 ring-transparent active:scale-90 transition"></button>
+              <button type="button" data-theme-color="midnight" title="Midnight" class="theme-swatch-btn w-9 h-9 rounded-full bg-[#334155] ring-2 ring-offset-2 ring-transparent active:scale-90 transition"></button>
+            </div>
+          </div>
+          <button type="button" data-profile-action="Downloads" class="w-full px-4 py-3.5 flex items-center justify-between active:bg-[#F4F3FA] dark:active:bg-white/5 transition">
+            <span class="flex items-center gap-3 text-sm font-semibold">
+              <svg class="w-5 h-5 text-[#37C5C8]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg>
+              Downloads
+            </span>
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <!-- Profile Menu Group 2 -->
+        <div class="light-card overflow-hidden mb-3">
+          <button type="button" data-profile-action="Language" class="w-full px-4 py-3.5 flex items-center justify-between border-b border-[#ECEAF6] dark:border-white/10 active:bg-[#F4F3FA] dark:active:bg-white/5 transition">
+            <span class="flex items-center gap-3 text-sm font-semibold">
+              <svg class="w-5 h-5 text-[#4A3B8F] dark:text-indigo-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/></svg>
+              Language
+            </span>
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <button type="button" data-profile-action="Location" class="w-full px-4 py-3.5 flex items-center justify-between border-b border-[#ECEAF6] dark:border-white/10 active:bg-[#F4F3FA] dark:active:bg-white/5 transition">
+            <span class="flex items-center gap-3 text-sm font-semibold">
+              <svg class="w-5 h-5 text-[#4A3B8F] dark:text-indigo-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+              Location
+            </span>
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <button type="button" id="profile-display-toggle" class="w-full px-4 py-3.5 flex items-center justify-between border-b border-[#ECEAF6] dark:border-white/10 active:bg-[#F4F3FA] dark:active:bg-white/5 transition">
+            <span class="flex items-center gap-3 text-sm font-semibold">
+              <svg class="w-5 h-5 text-[#4A3B8F] dark:text-indigo-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 109 9c0-.5-.04-1-.12-1.48A5 5 0 0113.48 3.12 9.05 9.05 0 0012 3z"/></svg>
+              Display
+            </span>
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <button type="button" data-profile-action="Feed preference" class="w-full px-4 py-3.5 flex items-center justify-between border-b border-[#ECEAF6] dark:border-white/10 active:bg-[#F4F3FA] dark:active:bg-white/5 transition">
+            <span class="flex items-center gap-3 text-sm font-semibold">
+              <svg class="w-5 h-5 text-[#4A3B8F] dark:text-indigo-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path stroke-linecap="round" d="M11 17h2"/></svg>
+              Feed preference
+            </span>
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <button type="button" data-profile-action="Subscription" class="w-full px-4 py-3.5 flex items-center justify-between active:bg-[#F4F3FA] dark:active:bg-white/5 transition">
+            <span class="flex items-center gap-3 text-sm font-semibold">
+              <svg class="w-5 h-5 text-[#4A3B8F] dark:text-indigo-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>
+              Subscription
+            </span>
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <!-- Profile Menu Group 3 -->
+        <div class="light-card overflow-hidden">
+          <button type="button" id="profile-clear-cache" class="w-full px-4 py-3.5 flex items-center justify-between border-b border-[#ECEAF6] dark:border-white/10 active:bg-[#F4F3FA] dark:active:bg-white/5 transition">
+            <span class="flex items-center gap-3 text-sm font-semibold">
+              <svg class="w-5 h-5 text-slate-500 dark:text-slate-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg>
+              Clear Cache
+            </span>
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <button type="button" id="profile-clear-history" class="w-full px-4 py-3.5 flex items-center justify-between border-b border-[#ECEAF6] dark:border-white/10 active:bg-[#F4F3FA] dark:active:bg-white/5 transition">
+            <span class="flex items-center gap-3 text-sm font-semibold">
+              <svg class="w-5 h-5 text-slate-500 dark:text-slate-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2"/></svg>
+              Clear history
+            </span>
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <button type="button" id="profile-logout-btn" class="w-full px-4 py-3.5 flex items-center justify-between text-[#E93B77] active:bg-[#E93B77]/10 transition">
+            <span class="flex items-center gap-3 text-sm font-bold">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1"/></svg>
+              Log Out
+            </span>
+            <svg class="w-4 h-4 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- VIEW: WIDGETS (All 6 Interactive Widgets) -->
+      <section id="view-widgets" class="hidden px-5 pt-2 pb-6 flex-1 flex flex-col">
+
+        <!-- WIDGET 1: POMODORO -->
+        <div id="widget-pomodoro" class="widget-panel hidden flex-1 flex flex-col items-center">
+          <div class="w-full flex items-center justify-between mb-4">
+            <button type="button" data-widget-back class="w-9 h-9 rounded-xl bg-[#F4F3FA] dark:bg-white/10 text-[#4A3B8F] dark:text-white flex items-center justify-center active:scale-95 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <h2 class="text-[16px] font-bold text-[#1E2235] dark:text-white">Pomodoro</h2>
+            <button type="button" id="pomo-settings-toggle" class="w-9 h-9 rounded-xl bg-[#F4F3FA] dark:bg-white/10 text-[#4A3B8F] dark:text-white flex items-center justify-center active:scale-95 transition" title="Timer Settings">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+            </button>
+          </div>
+
+          <div class="pomo-switcher inline-flex p-1 rounded-full gap-1 mb-6">
+            <button type="button" data-mode="focus" data-mins="25" class="pomo-mode active px-4 py-1.5 rounded-full text-xs font-bold transition">Focus</button>
+            <button type="button" data-mode="short" data-mins="5" class="pomo-mode px-4 py-1.5 rounded-full text-xs font-bold text-slate-500 transition">Short</button>
+            <button type="button" data-mode="long" data-mins="15" class="pomo-mode px-4 py-1.5 rounded-full text-xs font-bold text-slate-500 transition">Long</button>
+          </div>
+
+          <button type="button" id="pomo-dial-btn" class="pomo-dial-outer relative w-[260px] h-[260px] rounded-full flex items-center justify-center mb-6">
+            <svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 280 280">
+              <circle cx="140" cy="140" r="130" fill="none" stroke="rgba(74,59,143,0.12)" stroke-width="10" />
+              <circle id="pomo-ring" cx="140" cy="140" r="130" fill="none" stroke="var(--accent-primary)" stroke-width="10" stroke-linecap="round" stroke-dasharray="818" stroke-dashoffset="0" style="transition: stroke-dashoffset 0.5s linear;" />
+            </svg>
+            <div class="pomo-dial-inner w-[212px] h-[212px] rounded-full bg-white flex flex-col items-center justify-center shadow-inner">
+              <span id="pomo-display" class="text-[48px] font-extrabold tracking-tight tabular-nums text-[#1E2235] dark:text-white leading-none">25:00</span>
+              <span id="pomo-start" class="text-[11px] font-bold tracking-[0.25em] text-[#E93B77] mt-3">START</span>
+            </div>
+          </button>
+
+          <div id="pomo-settings" class="hidden w-full light-card p-4 mb-4">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Custom Minutes</p>
+            <div class="grid grid-cols-3 gap-2.5">
+              <label class="text-[11px] font-semibold text-slate-500">Focus
+                <input id="pomo-dur-focus" type="number" min="1" max="120" value="25" class="mt-1 w-full bg-[#F4F3FA] dark:bg-white/10 rounded-xl px-2.5 py-2 text-sm font-bold text-center text-[#1E2235] dark:text-white" />
+              </label>
+              <label class="text-[11px] font-semibold text-slate-500">Short
+                <input id="pomo-dur-short" type="number" min="1" max="60" value="5" class="mt-1 w-full bg-[#F4F3FA] dark:bg-white/10 rounded-xl px-2.5 py-2 text-sm font-bold text-center text-[#1E2235] dark:text-white" />
+              </label>
+              <label class="text-[11px] font-semibold text-slate-500">Long
+                <input id="pomo-dur-long" type="number" min="1" max="60" value="15" class="mt-1 w-full bg-[#F4F3FA] dark:bg-white/10 rounded-xl px-2.5 py-2 text-sm font-bold text-center text-[#1E2235] dark:text-white" />
+              </label>
+            </div>
+          </div>
+
+          <button type="button" id="pomo-exit-btn" class="px-5 py-2 rounded-full bg-[#F4F3FA] dark:bg-white/10 text-xs font-semibold text-slate-500 dark:text-white/80 active:scale-95 transition">Back to Home</button>
+        </div>
+
+        <!-- WIDGET 2: SCRATCHPAD -->
+        <div id="widget-scratchpad" class="widget-panel hidden flex-1 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <button type="button" data-widget-back class="w-9 h-9 rounded-xl bg-[#F4F3FA] dark:bg-white/10 text-[#4A3B8F] dark:text-white flex items-center justify-center active:scale-95 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <h2 class="text-[16px] font-bold text-[#1E2235] dark:text-white">Scratchpad</h2>
+            <div class="flex gap-1.5">
+              <button type="button" id="scratch-copy" class="px-3 py-1.5 rounded-xl bg-[#37C5C8]/15 text-[#37C5C8] text-xs font-bold active:scale-95 transition">Copy</button>
+              <button type="button" id="scratch-clear" class="px-3 py-1.5 rounded-xl bg-[#E93B77]/15 text-[#E93B77] text-xs font-bold active:scale-95 transition">Clear</button>
+            </div>
+          </div>
+          <textarea id="scratchpad-text" placeholder="Jot down quick thoughts, notes, or drafts... (auto-saved)"
+            class="subtle-scroll flex-1 min-h-[340px] w-full light-card p-4 text-sm leading-relaxed focus:outline-none focus:border-[#4A3B8F] resize-none"></textarea>
+          <button type="button" id="scratch-exit-btn" class="mt-3 w-full py-2.5 rounded-xl bg-[#F4F3FA] dark:bg-white/10 text-xs font-semibold text-slate-500 dark:text-white/80">Back to Home</button>
+        </div>
+
+        <!-- WIDGET 3: LINK DRAWER -->
+        <div id="widget-links" class="widget-panel hidden flex-1 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <button type="button" data-widget-back class="w-9 h-9 rounded-xl bg-[#F4F3FA] dark:bg-white/10 text-[#4A3B8F] dark:text-white flex items-center justify-center active:scale-95 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <h2 class="text-[16px] font-bold text-[#1E2235] dark:text-white">Link Drawer</h2>
+            <span class="w-9"></span>
+          </div>
+          <form id="link-form" class="light-card p-3.5 mb-3 flex flex-col gap-2.5">
+            <input id="link-title-input" type="text" required placeholder="Label (e.g., Docs, Figma)"
+              class="w-full bg-[#F4F3FA] dark:bg-white/10 rounded-xl px-3.5 py-2.5 text-sm text-[#1E2235] dark:text-white focus:outline-none" />
+            <input id="link-url-input" type="url" required placeholder="https://example.com"
+              class="w-full bg-[#F4F3FA] dark:bg-white/10 rounded-xl px-3.5 py-2.5 text-sm text-[#1E2235] dark:text-white focus:outline-none" />
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-[#4A3B8F] text-white text-xs font-bold active:scale-95 transition">Save Link</button>
+          </form>
+          <div id="link-list" class="flex flex-col gap-2"></div>
+        </div>
+
+        <!-- WIDGET 4: REMINDERS (ALARM) -->
+        <div id="widget-reminders" class="widget-panel hidden flex-1 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <button type="button" data-widget-back class="w-9 h-9 rounded-xl bg-[#F4F3FA] dark:bg-white/10 text-[#4A3B8F] dark:text-white flex items-center justify-center active:scale-95 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <h2 class="text-[16px] font-bold text-[#1E2235] dark:text-white">Alarm Reminders</h2>
+            <span id="rem-live-clock" class="text-xs font-bold tabular-nums text-[#37C5C8]">00:00:00</span>
+          </div>
+          <form id="reminder-form" class="light-card p-3.5 mb-3 flex flex-col gap-2.5">
+            <input id="rem-title" type="text" required placeholder="Alarm label (e.g., Take meds)"
+              class="w-full bg-[#F4F3FA] dark:bg-white/10 rounded-xl px-3.5 py-2.5 text-sm text-[#1E2235] dark:text-white focus:outline-none" />
+            <div class="grid grid-cols-2 gap-2.5">
+              <input id="rem-date" type="date" required class="w-full bg-[#F4F3FA] dark:bg-white/10 rounded-xl px-3 py-2.5 text-xs font-semibold text-[#1E2235] dark:text-white focus:outline-none" />
+              <input id="rem-time" type="time" required class="w-full bg-[#F4F3FA] dark:bg-white/10 rounded-xl px-3 py-2.5 text-xs font-semibold text-[#1E2235] dark:text-white focus:outline-none" />
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-[#E93B77] text-white text-xs font-bold active:scale-95 transition">Set Alarm</button>
+          </form>
+          <div id="reminder-list" class="flex flex-col gap-2"></div>
+        </div>
+
+        <!-- WIDGET 5: CALCULATOR -->
+        <div id="widget-calculator" class="widget-panel hidden flex-1 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <button type="button" data-widget-back class="w-9 h-9 rounded-xl bg-[#F4F3FA] dark:bg-white/10 text-[#4A3B8F] dark:text-white flex items-center justify-center active:scale-95 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <h2 class="text-[16px] font-bold text-[#1E2235] dark:text-white">Calculator</h2>
+            <span class="w-9"></span>
+          </div>
+          <div class="navy-sheet rounded-3xl p-5 mb-3 text-right">
+            <p id="calc-expr" class="text-xs text-white/50 h-4 truncate"></p>
+            <p id="calc-display" class="text-4xl font-extrabold tabular-nums text-white truncate mt-1">0</p>
+          </div>
+          <div class="grid grid-cols-4 gap-2.5">
+            <button type="button" data-calc="C" class="calc-btn h-14 rounded-2xl bg-[#E93B77]/15 text-[#E93B77] text-base font-bold active:scale-95 transition">C</button>
+            <button type="button" data-calc="(" class="calc-btn h-14 rounded-2xl bg-[#F4F3FA] dark:bg-white/10 text-base font-bold active:scale-95 transition">(</button>
+            <button type="button" data-calc=")" class="calc-btn h-14 rounded-2xl bg-[#F4F3FA] dark:bg-white/10 text-base font-bold active:scale-95 transition">)</button>
+            <button type="button" data-calc="/" class="calc-btn h-14 rounded-2xl bg-[#4A3B8F]/15 text-[#4A3B8F] dark:text-indigo-300 text-lg font-bold active:scale-95 transition">÷</button>
+            <button type="button" data-calc="7" class="calc-btn h-14 rounded-2xl light-card text-lg font-bold active:scale-95 transition">7</button>
+            <button type="button" data-calc="8" class="calc-btn h-14 rounded-2xl light-card text-lg font-bold active:scale-95 transition">8</button>
+            <button type="button" data-calc="9" class="calc-btn h-14 rounded-2xl light-card text-lg font-bold active:scale-95 transition">9</button>
+            <button type="button" data-calc="*" class="calc-btn h-14 rounded-2xl bg-[#4A3B8F]/15 text-[#4A3B8F] dark:text-indigo-300 text-lg font-bold active:scale-95 transition">×</button>
+            <button type="button" data-calc="4" class="calc-btn h-14 rounded-2xl light-card text-lg font-bold active:scale-95 transition">4</button>
+            <button type="button" data-calc="5" class="calc-btn h-14 rounded-2xl light-card text-lg font-bold active:scale-95 transition">5</button>
+            <button type="button" data-calc="6" class="calc-btn h-14 rounded-2xl light-card text-lg font-bold active:scale-95 transition">6</button>
+            <button type="button" data-calc="-" class="calc-btn h-14 rounded-2xl bg-[#4A3B8F]/15 text-[#4A3B8F] dark:text-indigo-300 text-lg font-bold active:scale-95 transition">−</button>
+            <button type="button" data-calc="1" class="calc-btn h-14 rounded-2xl light-card text-lg font-bold active:scale-95 transition">1</button>
+            <button type="button" data-calc="2" class="calc-btn h-14 rounded-2xl light-card text-lg font-bold active:scale-95 transition">2</button>
+            <button type="button" data-calc="3" class="calc-btn h-14 rounded-2xl light-card text-lg font-bold active:scale-95 transition">3</button>
+            <button type="button" data-calc="+" class="calc-btn h-14 rounded-2xl bg-[#4A3B8F]/15 text-[#4A3B8F] dark:text-indigo-300 text-lg font-bold active:scale-95 transition">+</button>
+            <button type="button" data-calc="0" class="calc-btn h-14 rounded-2xl light-card text-lg font-bold active:scale-95 transition">0</button>
+            <button type="button" data-calc="." class="calc-btn h-14 rounded-2xl light-card text-lg font-bold active:scale-95 transition">.</button>
+            <button type="button" data-calc="DEL" class="calc-btn h-14 rounded-2xl bg-[#F4F3FA] dark:bg-white/10 text-sm font-bold active:scale-95 transition">⌫</button>
+            <button type="button" data-calc="=" class="calc-btn h-14 rounded-2xl bg-[#37C5C8] text-[#1E2235] text-lg font-extrabold active:scale-95 transition">=</button>
+          </div>
+        </div>
+
+        <!-- WIDGET 6: GROCERY LIST -->
+        <div id="widget-grocery" class="widget-panel hidden flex-1 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <button type="button" data-widget-back class="w-9 h-9 rounded-xl bg-[#F4F3FA] dark:bg-white/10 text-[#4A3B8F] dark:text-white flex items-center justify-center active:scale-95 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <h2 class="text-[16px] font-bold text-[#1E2235] dark:text-white">Grocery List</h2>
+            <button type="button" id="grocery-clear-checked" class="px-3 py-1.5 rounded-xl bg-[#37C5C8]/15 text-[#37C5C8] text-[11px] font-bold active:scale-95 transition">Clear ✓</button>
+          </div>
+          <form id="grocery-form" class="light-card p-3 mb-3 flex gap-2">
+            <input id="grocery-item-input" type="text" required placeholder="Add item (e.g., Milk)"
+              class="flex-1 min-w-0 bg-[#F4F3FA] dark:bg-white/10 rounded-xl px-3 py-2 text-sm text-[#1E2235] dark:text-white focus:outline-none" />
+            <input id="grocery-qty-input" type="text" placeholder="Qty"
+              class="w-16 bg-[#F4F3FA] dark:bg-white/10 rounded-xl px-2.5 py-2 text-sm text-center text-[#1E2235] dark:text-white focus:outline-none" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#4A3B8F] text-white text-xs font-bold active:scale-95 transition">Add</button>
+          </form>
+          <div id="grocery-list" class="flex flex-col gap-2"></div>
+        </div>
+
+      </section>
+
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="absolute left-5 right-5 bottom-[80px] z-50 hidden items-center justify-between bg-[#1E2235] text-white rounded-2xl px-4 py-3 shadow-2xl">
+      <span id="toast-msg" class="text-xs font-medium">Task deleted</span>
+      <button id="btn-toast-undo" class="text-xs font-bold text-[#37C5C8] px-2 py-1">Undo</button>
+    </div>
+
+    <!-- SLIDING UPCOMING TASK POP-UP -->
+    <div id="upcoming-popup" role="button" tabindex="0" title="Tap to view upcoming tasks"
+      class="upcoming-popup absolute left-4 right-4 bottom-[78px] z-40 bg-[#1E2235] text-white border border-white/10 rounded-2xl p-3.5 shadow-[0_16px_40px_rgba(30,34,53,0.45)] flex items-center gap-3 cursor-pointer active:scale-[0.98] transition">
+      <div class="relative w-10 h-10 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0" />
+        </svg>
+        <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-[#1E2235]"></span>
+      </div>
+      <div class="flex-1 min-w-0">
+        <p id="upcoming-popup-title" class="text-xs font-bold text-white leading-tight truncate">Upcoming Task</p>
+        <p id="upcoming-popup-sub" class="text-[11px] text-white/65 truncate mt-0.5">Tap to open your upcoming list</p>
+      </div>
+      <span class="text-[11px] font-semibold text-[#37C5C8] shrink-0">View →</span>
+    </div>
+
+    <!-- MENU OVERLAY -->
+    <div id="menu-overlay" role="dialog" aria-modal="true" aria-label="Menu"
+      class="calendar-modal-backdrop absolute inset-0 z-50 bg-white/85 dark:bg-[#141726]/85 backdrop-blur-xl flex flex-col items-center justify-center p-6">
+      <div class="w-full max-w-[320px] flex flex-col items-center">
+        <h3 class="text-sm font-bold tracking-widest uppercase text-[#4A3B8F] dark:text-indigo-300 mb-6">Widgets Menu</h3>
+        <div class="grid grid-cols-3 gap-5 w-full mb-8">
+          <button type="button" data-open-widget="pomodoro" class="menu-widget-btn flex flex-col items-center gap-2 active:scale-95 transition">
+            <span class="w-16 h-16 rounded-2xl bg-[#E93B77]/15 text-[#E93B77] flex items-center justify-center">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path stroke-linecap="round" d="M12 9v4l2.5 1.5M9 2h6"/></svg>
+            </span>
+            <span class="text-[11px] font-semibold text-[#1E2235] dark:text-white">Pomodoro</span>
+          </button>
+          <button type="button" data-open-widget="scratchpad" class="menu-widget-btn flex flex-col items-center gap-2 active:scale-95 transition">
+            <span class="w-16 h-16 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-5M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" /></svg>
+            </span>
+            <span class="text-[11px] font-semibold text-[#1E2235] dark:text-white">Scratchpad</span>
+          </button>
+          <button type="button" data-open-widget="links" class="menu-widget-btn flex flex-col items-center gap-2 active:scale-95 transition">
+            <span class="w-16 h-16 rounded-2xl bg-[#4A3B8F]/15 text-[#4A3B8F] dark:text-indigo-300 flex items-center justify-center">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" /><path stroke-linecap="round" stroke-linejoin="round" d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" /></svg>
+            </span>
+            <span class="text-[11px] font-semibold text-[#1E2235] dark:text-white">Link Drawer</span>
+          </button>
+          <button type="button" data-open-widget="reminders" class="menu-widget-btn flex flex-col items-center gap-2 active:scale-95 transition">
+            <span class="w-16 h-16 rounded-2xl bg-[#37C5C8]/15 text-[#37C5C8] flex items-center justify-center">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0" /></svg>
+            </span>
+            <span class="text-[11px] font-semibold text-[#1E2235] dark:text-white">Reminders</span>
+          </button>
+          <button type="button" data-open-widget="calculator" class="menu-widget-btn flex flex-col items-center gap-2 active:scale-95 transition">
+            <span class="w-16 h-16 rounded-2xl bg-sky-500/15 text-sky-500 flex items-center justify-center">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2.5" /><path stroke-linecap="round" d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01" /></svg>
+            </span>
+            <span class="text-[11px] font-semibold text-[#1E2235] dark:text-white">Calculator</span>
+          </button>
+          <button type="button" data-open-widget="grocery" class="menu-widget-btn flex flex-col items-center gap-2 active:scale-95 transition">
+            <span class="w-16 h-16 rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h2l2.4 12.2a2 2 0 002 1.6h8.2a2 2 0 002-1.6L21 8H6" />
+                <circle cx="9.5" cy="20" r="1.2" /><circle cx="17.5" cy="20" r="1.2" />
+              </svg>
+            </span>
+            <span class="text-[11px] font-semibold text-[#1E2235] dark:text-white">Grocery</span>
+          </button>
+        </div>
+        <button type="button" id="btn-menu-close" aria-label="Close menu" title="Close Menu"
+          class="w-12 h-12 rounded-full bg-[#1E2235] text-white flex items-center justify-center active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- CUSTOM POPUP CALENDAR MODAL -->
+    <div id="calendar-modal" role="dialog" aria-modal="true" aria-label="Select Date"
+      class="calendar-modal-backdrop absolute inset-0 z-50 bg-[#1E2235]/60 backdrop-blur-sm flex items-center justify-center p-5">
+      <div class="calendar-modal-panel w-full max-w-[340px] rounded-[24px] p-5">
+        <div class="flex items-center justify-between mb-4">
+          <button type="button" id="cal-prev-month" title="Previous Month" class="w-9 h-9 rounded-full bg-[#F4F3FA] dark:bg-white/10 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+          </button>
+          <h3 id="cal-month-label" class="text-[15px] font-bold">December 2026</h3>
+          <button type="button" id="cal-next-month" title="Next Month" class="w-9 h-9 rounded-full bg-[#F4F3FA] dark:bg-white/10 flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+          </button>
+        </div>
+        <div class="grid grid-cols-7 gap-1 mb-2 text-center bg-[#F4F3FA] dark:bg-white/5 rounded-lg py-1.5">
+          <span class="text-[10px] font-bold text-[#37C5C8]">S</span>
+          <span class="text-[10px] font-bold text-[#37C5C8]">M</span>
+          <span class="text-[10px] font-bold text-[#37C5C8]">T</span>
+          <span class="text-[10px] font-bold text-[#37C5C8]">W</span>
+          <span class="text-[10px] font-bold text-[#37C5C8]">T</span>
+          <span class="text-[10px] font-bold text-[#37C5C8]">F</span>
+          <span class="text-[10px] font-bold text-[#37C5C8]">S</span>
+        </div>
+        <div id="cal-days-grid" class="grid grid-cols-7 gap-1"></div>
+        <div class="flex items-center justify-between gap-2.5 mt-4 pt-3 border-t border-slate-100 dark:border-white/10">
+          <button type="button" id="cal-btn-today" class="flex-1 py-2.5 rounded-xl bg-[#37C5C8]/15 text-[#37C5C8] text-xs font-bold">Today</button>
+          <button type="button" id="cal-btn-close" class="flex-1 py-2.5 rounded-xl bg-[#4A3B8F] text-white text-xs font-bold">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLOATING TASK PREVIEW WINDOW (LONG PRESS) -->
+    <div id="task-preview-modal" role="dialog" aria-modal="true"
+      class="calendar-modal-backdrop absolute inset-0 z-50 bg-[#1E2235]/60 backdrop-blur-md flex items-center justify-center p-5 cursor-pointer">
+      <div class="calendar-modal-panel w-full max-w-[340px] rounded-[24px] p-5 pointer-events-none">
+        <div class="flex items-center gap-3 mb-3.5">
+          <span id="preview-cat-icon" class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"></span>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="preview-category" class="text-[11px] font-bold uppercase tracking-wider"></span>
+              <span id="preview-priority" class="text-[10px] font-bold px-2 py-0.5 rounded-full"></span>
+            </div>
+            <p id="preview-date" class="text-xs text-slate-400 mt-0.5"></p>
+          </div>
+        </div>
+        <h3 id="preview-title" class="text-lg font-bold leading-snug break-words"></h3>
+        <p id="preview-notes" class="text-sm text-slate-500 dark:text-slate-300 mt-2 whitespace-pre-wrap break-words"></p>
+        <div class="mt-4 pt-3 border-t border-slate-100 dark:border-white/10 flex items-center justify-between text-[11px] text-slate-400">
+          <span id="preview-status" class="font-semibold"></span>
+          <span>Tap anywhere to close</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- REMINDER ALARM POPUP -->
+    <div id="alarm-modal" role="alertdialog" aria-modal="true"
+      class="calendar-modal-backdrop absolute inset-0 z-50 bg-[#1E2235]/75 backdrop-blur-md flex items-center justify-center p-5">
+      <div class="calendar-modal-panel w-full max-w-[320px] rounded-[24px] p-6 text-center">
+        <div class="w-14 h-14 mx-auto rounded-full bg-[#E93B77]/15 text-[#E93B77] flex items-center justify-center mb-3 animate-pulse">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0" />
+          </svg>
+        </div>
+        <p class="text-[11px] font-bold uppercase tracking-widest text-[#E93B77] mb-1">Alarm Reminder</p>
+        <h3 id="alarm-title" class="text-lg font-bold break-words">Reminder</h3>
+        <p id="alarm-datetime" class="text-xs text-slate-400 mt-1 mb-5"></p>
+        <button type="button" id="btn-alarm-stop" class="w-full py-3 rounded-xl bg-[#4A3B8F] text-white text-sm font-bold active:scale-95 transition">Stop Alarm</button>
+      </div>
+    </div>
+
+    <!-- CREATE / EDIT TASK MODAL -->
+    <div id="task-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"
+      class="sheet-backdrop absolute inset-0 z-50 bg-[#1E2235]/60 backdrop-blur-sm flex items-end justify-center">
+      <div class="sheet-panel w-full bg-white dark:bg-[#1E2235] rounded-t-[28px] p-5 shadow-2xl max-h-[90%] overflow-y-auto">
+        <div class="flex items-center justify-between mb-4">
+          <h3 id="modal-title" class="text-[17px] font-bold text-[#1E2235] dark:text-white">Create Reminder</h3>
+          <button type="button" id="btn-modal-close" aria-label="Close modal"
+            class="w-9 h-9 rounded-full bg-[#F4F3FA] dark:bg-white/10 text-slate-500 dark:text-white flex items-center justify-center active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <form id="task-form" class="flex flex-col gap-3">
+          <input type="hidden" id="task-id" />
+          <div>
+            <label for="task-title-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Title</label>
+            <input id="task-title-input" type="text" required placeholder="What needs to get done?"
+              class="w-full bg-[#F4F3FA] dark:bg-white/10 border border-[#ECEAF6] dark:border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-[#1E2235] dark:text-white focus:outline-none focus:border-[#4A3B8F]" />
+          </div>
+          <div>
+            <label for="task-notes-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Notes</label>
+            <textarea id="task-notes-input" rows="2" placeholder="Optional details..."
+              class="w-full bg-[#F4F3FA] dark:bg-white/10 border border-[#ECEAF6] dark:border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-[#1E2235] dark:text-white focus:outline-none focus:border-[#4A3B8F] resize-none"></textarea>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="task-category-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Category</label>
+              <select id="task-category-input"
+                class="custom-select w-full bg-[#F4F3FA] dark:bg-white/10 border border-[#ECEAF6] dark:border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-[#1E2235] dark:text-white focus:outline-none">
+                <option value="Work">Work</option>
+                <option value="Personal">Personal</option>
+                <option value="Finance">Finance</option>
+                <option value="Health">Health</option>
+                <option value="Errands">Errands</option>
+                <option value="Learning">Learning</option>
+                <option value="Others">Others</option>
+              </select>
+            </div>
+            <div>
+              <label for="task-priority-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Priority</label>
+              <select id="task-priority-input"
+                class="custom-select w-full bg-[#F4F3FA] dark:bg-white/10 border border-[#ECEAF6] dark:border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-[#1E2235] dark:text-white focus:outline-none">
+                <option value="High">High</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="task-date-input" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Due Date</label>
+            <input id="task-date-input" type="date" required
+              class="w-full bg-[#F4F3FA] dark:bg-white/10 border border-[#ECEAF6] dark:border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-[#1E2235] dark:text-white focus:outline-none" />
+          </div>
+          <div class="flex items-center gap-2.5 mt-2">
+            <button type="button" id="btn-modal-delete" class="hidden px-4 py-3 rounded-xl bg-[#E93B77]/15 text-[#E93B77] text-xs font-bold active:scale-95 transition">Delete</button>
+            <button type="submit" class="flex-1 py-3 rounded-xl bg-[#4A3B8F] text-white text-sm font-bold shadow-lg active:scale-95 transition">Save Reminder</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- FLOATING ACTION BUTTON (ADD TASK) -->
+    <button type="button" id="btn-fab-add" aria-label="Add task" title="Add Reminder"
+      class="absolute right-5 bottom-[82px] z-30 w-14 h-14 rounded-full bg-[#E93B77] text-white shadow-[0_12px_28px_rgba(233,59,119,0.45)] flex items-center justify-center active:scale-90 transition">
+      <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+    </button>
+
+    <!-- BOTTOM NAVIGATION BAR -->
+    <nav class="bottom-nav shrink-0 h-[66px] px-4 flex items-center justify-around z-20" aria-label="Bottom navigation">
+      <button type="button" data-tab="home" class="nav-btn p-2.5 rounded-xl text-white transition" aria-label="Home" title="Home">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1.5 1.5 0 01-1.5 1.5H4.5A1.5 1.5 0 013 20v-9.5z" />
+        </svg>
+      </button>
+      <button type="button" data-tab="widgets" class="nav-btn p-2.5 rounded-xl text-white/50 hover:text-white transition" aria-label="Widgets" title="Widgets Menu">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
+          <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+        </svg>
+      </button>
+      <button type="button" data-tab="alerts" class="nav-btn relative p-2.5 rounded-xl text-white/50 hover:text-white transition" aria-label="Upcoming" title="Upcoming & Pending Tasks">
+        <svg id="nav-bell-icon" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 11-6 0" />
+        </svg>
+        <span id="upcoming-red-dot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-[#1E2235] animate-pulse"></span>
+      </button>
+      <button type="button" data-tab="stats" class="nav-btn p-2.5 rounded-xl text-white/50 hover:text-white transition" aria-label="Profile" title="My Profile">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+          <circle cx="12" cy="8" r="4" /><path stroke-linecap="round" d="M5 20a7 7 0 0114 0" />
+        </svg>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'glassmorphic_tasks_v1';
+
+    const CATEGORIES = [
+      { id: 'All',      label: 'All',      color: '#4A3B8F', bg: 'bg-[#4A3B8F]/15', border: 'border-[#4A3B8F]/30', icon: 'grid' },
+      { id: 'Work',     label: 'Work',     color: '#37C5C8', bg: 'bg-[#37C5C8]/15', border: 'border-[#37C5C8]/30', icon: 'briefcase' },
+      { id: 'Personal', label: 'Personal', color: '#E93B77', bg: 'bg-[#E93B77]/15', border: 'border-[#E93B77]/30', icon: 'user' },
+      { id: 'Finance',  label: 'Finance',  color: '#f59e0b', bg: 'bg-amber-500/15', border: 'border-amber-500/30', icon: 'wallet' },
+      { id: 'Health',   label: 'Health',   color: '#f43f5e', bg: 'bg-rose-500/15',  border: 'border-rose-500/30',  icon: 'heart' },
+      { id: 'Errands',  label: 'Errands',  color: '#f97316', bg: 'bg-orange-500/15',border: 'border-orange-500/30',icon: 'bag' },
+      { id: 'Learning', label: 'Learning', color: '#8b5cf6', bg: 'bg-violet-500/15',border: 'border-violet-500/30',icon: 'book' },
+      { id: 'Others',   label: 'Others',   color: '#64748b', bg: 'bg-slate-500/15', border: 'border-slate-500/30', icon: 'dots' },
+    ];
+
+    function toDateKey(date) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    let TODAY_KEY = toDateKey(new Date());
+    function getCategoryMeta(id) { return CATEGORIES.find(c => c.id === id) || CATEGORIES[0]; }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getIconSvg(name, cls = 'w-5 h-5') {
+      switch (name) {
+        case 'grid': return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>`;
+        case 'briefcase': return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>`;
+        case 'user': return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M5 20a7 7 0 0114 0"/></svg>`;
+        case 'wallet': return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M16 12.5h2.5"/><path d="M3 10h18"/></svg>`;
+        case 'heart': return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/></svg>`;
+        case 'bag': return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 8h12l1 12H5L6 8z"/><path stroke-linecap="round" d="M9 8V6a3 3 0 016 0v2"/></svg>`;
+        case 'book': return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 004 21.5v-16z"/></svg>`;
+        case 'dots': return `<svg class="${cls}" fill="currentColor" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/></svg>`;
+        default: return '';
+      }
+    }
+
+    function starterTasks() {
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      return [
+        { id: 't1', title: 'Review design mockups', notes: 'Finalize modern indigo contrast', category: 'Work', priority: 'High', date: TODAY_KEY, completed: true },
+        { id: 't2', title: 'Pay utility bills', notes: 'Check due date before 5 PM', category: 'Finance', priority: 'High', date: TODAY_KEY, completed: false },
+        { id: 't3', title: 'Evening workout', notes: '30 min jog & stretch', category: 'Health', priority: 'Medium', date: TODAY_KEY, completed: false },
+        { id: 't4', title: 'Read 1 chapter on UX', notes: 'Take notes on micro-interactions', category: 'Learning', priority: 'Low', date: TODAY_KEY, completed: true },
+        { id: 't5', title: 'Team standup sync', notes: 'Share sprint blockers', category: 'Work', priority: 'Medium', date: toDateKey(tomorrow), completed: false },
+      ];
+    }
+
+    let state = { tasks: [], selectedDate: TODAY_KEY, selectedCategory: 'All', searchQuery: '', activeTab: 'home', lastDeleted: null, theme: 'light' };
+    let toastTimer = null;
+    let upcomingPopupTimer = null;
+    let activeUpcomingTask = null;
+    let calViewYear = new Date().getFullYear();
+    let calViewMonth = new Date().getMonth();
+
+    const calendarModal = document.getElementById('calendar-modal');
+    function openCalendarModal() {
+      const [sy, sm] = state.selectedDate.split('-').map(Number);
+      calViewYear = sy; calViewMonth = sm - 1;
+      renderCalendarModal();
+      calendarModal.classList.add('open');
+    }
+    function closeCalendarModal() { calendarModal.classList.remove('open'); }
+
+    function renderCalendarModal() {
+      const monthLabel = document.getElementById('cal-month-label');
+      const grid = document.getElementById('cal-days-grid');
+      const displayDate = new Date(calViewYear, calViewMonth, 1);
+      monthLabel.textContent = displayDate.toLocaleDateString([], { month: 'long', year: 'numeric' });
+      const firstDayOfWeek = displayDate.getDay();
+      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+      grid.innerHTML = '';
+
+      for (let i = 0; i < firstDayOfWeek; i++) {
+        const spacer = document.createElement('div');
+        spacer.className = 'h-10';
+        grid.appendChild(spacer);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = toDateKey(new Date(calViewYear, calViewMonth, day));
+        const isToday = key === TODAY_KEY;
+        const isSelected = key === state.selectedDate;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `h-10 rounded-xl flex items-center justify-center text-[13px] font-semibold transition active:scale-90 ${
+          isSelected ? 'bg-[#E93B77] text-white shadow-md shadow-[#E93B77]/35'
+            : isToday ? 'bg-[#4A3B8F]/15 text-[#4A3B8F] dark:text-indigo-300'
+            : 'hover:bg-[#F4F3FA] dark:hover:bg-white/10'
+        }`;
+        btn.textContent = day;
+        btn.addEventListener('click', () => {
+          state.selectedDate = key;
+          state.selectedCategory = 'All';
+          saveState();
+          if (state.activeTab !== 'home') switchTab('home'); else renderAll();
+          closeCalendarModal();
+        });
+        grid.appendChild(btn);
+      }
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      document.documentElement.classList.toggle('light', state.theme === 'light');
+      document.getElementById('icon-sun')?.classList.toggle('hidden', state.theme === 'light');
+      document.getElementById('icon-moon')?.classList.toggle('hidden', state.theme === 'dark');
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.tasks = Array.isArray(parsed.tasks) ? parsed.tasks : starterTasks();
+          state.selectedCategory = parsed.selectedCategory || 'All';
+          state.selectedDate = parsed.selectedDate || TODAY_KEY;
+          state.theme = parsed.theme === 'dark' ? 'dark' : 'light';
+        } else {
+          state.tasks = starterTasks();
+          saveState();
+        }
+      } catch (e) { state.tasks = starterTasks(); }
+      applyTheme(state.theme);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          tasks: state.tasks, selectedCategory: state.selectedCategory, selectedDate: state.selectedDate, theme: state.theme,
+        }));
+      } catch (e) {}
+    }
+
+    function updateClock() {
+      const now = new Date();
+      let h = now.getHours() % 12; if (h === 0) h = 12;
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      const topClock = document.getElementById('top-live-clock');
+      if (topClock) topClock.textContent = `${h}:${m}:${s}`;
+      const headerDate = document.getElementById('header-date');
+      if (headerDate) headerDate.textContent = now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+      const currentKey = toDateKey(now);
+      if (currentKey !== TODAY_KEY) {
+        if (state.selectedDate === TODAY_KEY) state.selectedDate = currentKey;
+        TODAY_KEY = currentKey;
+        saveState(); renderAll();
+      }
+    }
+
+    function formatDateHeading(dateKey) {
+      if (dateKey === TODAY_KEY) return 'Today';
+      const [y, m, d] = dateKey.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+
+    function renderDateStrip() {
+      const strip = document.getElementById('date-strip');
+      strip.innerHTML = '';
+      const base = new Date(); base.setDate(base.getDate() - 2);
+      for (let i = 0; i < 10; i++) {
+        const d = new Date(base); d.setDate(base.getDate() + i);
+        const key = toDateKey(d);
+        const active = key === state.selectedDate;
+        const btn = document.createElement('button');
+        btn.className = `shrink-0 w-[50px] h-[62px] rounded-2xl flex flex-col items-center justify-center gap-0.5 transition active:scale-95 ${
+          active ? 'bg-[#E93B77] text-white shadow-lg shadow-[#E93B77]/30'
+                 : 'bg-[#F4F3FA] dark:bg-white/10 text-[#1E2235] dark:text-white'
+        }`;
+        btn.innerHTML = `
+          <span class="text-[10px] font-semibold uppercase ${active ? 'text-white/85' : 'text-slate-400'}">${d.toLocaleDateString([], { weekday: 'short' }).slice(0, 3)}</span>
+          <span class="text-[15px] font-bold">${d.getDate()}</span>
+        `;
+        btn.addEventListener('click', () => { state.selectedDate = key; saveState(); renderAll(); });
+        strip.appendChild(btn);
+      }
+      document.getElementById('picker-label').textContent = state.selectedDate === TODAY_KEY ? 'Pick date' : formatDateHeading(state.selectedDate);
+    }
+
+    function renderCategories() {
+      const strip = document.getElementById('category-strip');
+      strip.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const active = state.selectedCategory === cat.id;
+        const btn = document.createElement('button');
+        btn.className = `shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition active:scale-95 ${
+          active ? 'text-white shadow-md' : 'border'
+        }`;
+        if (active) {
+          btn.style.backgroundColor = cat.color;
+          btn.style.boxShadow = `0 6px 14px ${cat.color}40`;
+        } else {
+          btn.style.backgroundColor = `${cat.color}18`;
+          btn.style.borderColor = `${cat.color}38`;
+          btn.style.color = cat.color;
+        }
+        btn.innerHTML = `${getIconSvg(cat.icon, 'w-3.5 h-3.5')}<span>${cat.label}</span>`;
+        btn.addEventListener('click', () => { state.selectedCategory = cat.id; saveState(); renderAll(); });
+        strip.appendChild(btn);
+      });
+    }
+
+    function renderHeroProgress() {
+      const dayTasks = state.tasks.filter(t => t.date === state.selectedDate);
+      const total = dayTasks.length;
+      const done = dayTasks.filter(t => t.completed).length;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+      document.getElementById('hero-label').textContent = state.selectedDate === TODAY_KEY ? 'Today' : formatDateHeading(state.selectedDate);
+      document.getElementById('hero-percent').textContent = `${pct}%`;
+      document.getElementById('hero-counts').textContent = `${done} / ${total} done`;
+      document.getElementById('hero-progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('stat-done-num').textContent = state.tasks.filter(t => t.completed).length;
+      document.getElementById('stat-pending-num').textContent = state.tasks.filter(t => !t.completed).length;
+    }
+
+    function createTaskRow(task) {
+      const cat = getCategoryMeta(task.category);
+      const wrap = document.createElement('div');
+      wrap.className = 'task-swipe-wrap';
+
+      const bg = document.createElement('div');
+      bg.className = 'task-swipe-bg gap-1.5 text-xs font-semibold';
+      bg.innerHTML = `<span>Delete</span>`;
+
+      const row = document.createElement('div');
+      row.className = `task-row flex items-center gap-3.5 p-3.5 cursor-pointer ${task.completed ? 'completed' : ''}`;
+
+      const badgeClass = task.priority === 'High'
+        ? 'bg-[#E93B77]/20 text-[#FF8BB3]'
+        : task.priority === 'Medium'
+          ? 'bg-amber-400/20 text-amber-300'
+          : 'bg-white/10 text-white/70';
+
+      row.innerHTML = `
+        <button type="button" title="${task.completed ? 'Mark as Pending' : 'Mark as Completed'}" class="toggle-btn shrink-0 w-10 h-10 rounded-xl flex items-center justify-center transition active:scale-90"
+          style="background:${task.completed ? 'rgba(55,197,200,0.22)' : 'rgba(255,255,255,0.1)'}; color:${task.completed ? '#37C5C8' : cat.color};">
+          ${task.completed
+            ? `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`
+            : getIconSvg(cat.icon, 'w-5 h-5')}
+        </button>
+        <div class="flex-1 min-w-0">
+          <p class="text-[14px] font-semibold truncate ${task.completed ? 'line-through text-white/50' : 'text-white'}">${escapeHtml(task.title)}</p>
+          <div class="flex items-center gap-2 mt-1">
+            <span class="text-[11px] text-white/55">${escapeHtml(task.category)}</span>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${badgeClass}">${escapeHtml(task.priority)}</span>
+          </div>
+        </div>
+        <button type="button" title="Edit Task" class="done-btn p-2 rounded-xl text-white/55 hover:text-[#37C5C8] transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+        </button>
+      `;
+
+      row.querySelector('.toggle-btn').addEventListener('click', (e) => { e.stopPropagation(); toggleTask(task.id); });
+      row.querySelector('.done-btn').addEventListener('click', (e) => { e.stopPropagation(); openModal(task); });
+
+      let startX = 0, startY = 0, currentX = 0, dragging = false, swiped = false, lock = null, lp = null, longPressed = false;
+      const clearLp = () => { if (lp) { clearTimeout(lp); lp = null; } };
+      function onStart(x, y, target) {
+        if (target.closest('button')) return;
+        startX = x; startY = y; currentX = 0; dragging = true; swiped = false; longPressed = false; lock = null;
+        row.style.transition = 'none';
+        clearLp();
+        lp = setTimeout(() => { if (!dragging || swiped) return; longPressed = true; dragging = false; openTaskPreview(task); }, 480);
+      }
+      function onMove(x, y) {
+        if (!dragging) return;
+        const dx = x - startX, dy = y - startY;
+        if (Math.abs(dx) > 8 || Math.abs(dy) > 8) clearLp();
+        if (!lock && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) lock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+        if (lock !== 'x') return;
+        if (dx < 0) {
+          currentX = Math.max(dx, -150); swiped = true;
+          row.style.transform = `translateX(${currentX}px)`;
+          bg.style.opacity = String(Math.min(1, Math.abs(currentX) / 70));
+        }
+      }
+      function onEnd() {
+        clearLp(); if (!dragging) return; dragging = false;
+        row.style.transition = 'transform 0.22s ease, opacity 0.2s ease';
+        if (currentX <= -95) { row.style.transform = 'translateX(-110%)'; row.style.opacity = '0'; setTimeout(() => deleteTask(task.id), 190); }
+        else { row.style.transform = 'translateX(0px)'; bg.style.opacity = '0'; }
+      }
+
+      row.addEventListener('touchstart', e => onStart(e.touches[0].clientX, e.touches[0].clientY, e.target), { passive: true });
+      row.addEventListener('touchmove', e => onMove(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+      row.addEventListener('touchend', onEnd);
+      row.addEventListener('mousedown', e => onStart(e.clientX, e.clientY, e.target));
+      window.addEventListener('mousemove', e => { if (dragging) onMove(e.clientX, e.clientY); });
+      window.addEventListener('mouseup', () => { if (dragging) onEnd(); });
+      row.addEventListener('click', () => { if (longPressed || swiped) { longPressed = false; swiped = false; return; } openModal(task); });
+
+      wrap.appendChild(bg); wrap.appendChild(row);
+      return wrap;
+    }
+
+    function renderTaskList() {
+      const list = document.getElementById('task-list');
+      const empty = document.getElementById('empty-state');
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = state.tasks.filter(t =>
+        t.date === state.selectedDate &&
+        (state.selectedCategory === 'All' || t.category === state.selectedCategory) &&
+        (!q || t.title.toLowerCase().includes(q) || (t.notes || '').toLowerCase().includes(q))
+      );
+      list.innerHTML = '';
+      if (!filtered.length) empty.classList.remove('hidden');
+      else { empty.classList.add('hidden'); filtered.forEach(t => list.appendChild(createTaskRow(t))); }
+    }
+
+    function renderUpcomingView() {
+      const list = document.getElementById('upcoming-list');
+      const pending = state.tasks.filter(t => !t.completed).sort((a, b) => a.date.localeCompare(b.date));
+      document.getElementById('upcoming-count-title').textContent = `${pending.length} pending`;
+      list.innerHTML = '';
+      if (!pending.length) { list.innerHTML = `<div class="task-row p-5 text-center text-xs text-white/60">All caught up!</div>`; return; }
+      pending.forEach(t => {
+        const wrap = createTaskRow(t);
+        const iconBtn = wrap.querySelector('.toggle-btn');
+        const dot = document.createElement('span');
+        dot.className = 'absolute -top-1 -right-1 z-10 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-[#1E2235] animate-pulse pointer-events-none';
+        dot.title = 'Pending task';
+        if (iconBtn) {
+          iconBtn.classList.add('relative');
+          iconBtn.appendChild(dot);
+        } else {
+          wrap.appendChild(dot);
+        }
+        list.appendChild(wrap);
+      });
+    }
+
+    function renderStatsView() {
+      const PROFILE_KEY = 'gsd_profile_v1';
+      let profile = { name: 'Jhonson King', email: 'jhonking@gmail.com', avatar: '' };
+      try {
+        const raw = localStorage.getItem(PROFILE_KEY);
+        if (raw) profile = { ...profile, ...JSON.parse(raw) };
+      } catch (e) {}
+      const nameEl = document.getElementById('profile-name-display');
+      const emailEl = document.getElementById('profile-email-display');
+      const avatarEl = document.getElementById('profile-avatar-img');
+      if (nameEl) nameEl.textContent = profile.name;
+      if (emailEl) emailEl.textContent = profile.email;
+      if (avatarEl && profile.avatar) avatarEl.src = profile.avatar;
+    }
+
+    // Profile interactions
+    (function initProfile() {
+      const PROFILE_KEY = 'gsd_profile_v1';
+      const loadProfile = () => {
+        try { return { name: 'Jhonson King', email: 'jhonking@gmail.com', avatar: '', ...JSON.parse(localStorage.getItem(PROFILE_KEY) || '{}') }; }
+        catch (e) { return { name: 'Jhonson King', email: 'jhonking@gmail.com', avatar: '' }; }
+      };
+      const saveProfile = (p) => { try { localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); } catch (e) {} };
+
+      const editForm = document.getElementById('profile-edit-form');
+      const nameInput = document.getElementById('profile-name-input');
+      const emailInput = document.getElementById('profile-email-input');
+
+      document.getElementById('profile-back-btn')?.addEventListener('click', () => switchTab('home'));
+      document.getElementById('profile-settings-btn')?.addEventListener('click', () => showToast('Settings coming soon', false));
+      document.getElementById('profile-display-toggle')?.addEventListener('click', () => {
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+        saveState();
+        showToast(`Switched to ${state.theme} mode`, false);
+      });
+      document.getElementById('btn-edit-profile')?.addEventListener('click', () => {
+        const p = loadProfile();
+        nameInput.value = p.name;
+        emailInput.value = p.email;
+        editForm.classList.toggle('hidden');
+      });
+      document.getElementById('btn-cancel-profile')?.addEventListener('click', () => editForm.classList.add('hidden'));
+      editForm?.addEventListener('submit', e => {
+        e.preventDefault();
+        const p = loadProfile();
+        p.name = nameInput.value.trim() || p.name;
+        p.email = emailInput.value.trim() || p.email;
+        saveProfile(p);
+        renderStatsView();
+        editForm.classList.add('hidden');
+        showToast('Profile updated', false);
+      });
+      document.getElementById('profile-avatar-input')?.addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const p = loadProfile();
+          p.avatar = reader.result;
+          saveProfile(p);
+          renderStatsView();
+          showToast('Photo updated', false);
+        };
+        reader.readAsDataURL(file);
+      });
+      document.querySelectorAll('[data-profile-action]').forEach(btn => {
+        btn.addEventListener('click', () => showToast(`${btn.dataset.profileAction} selected`, false));
+      });
+
+      // Theme Color Picker
+      const THEME_COLOR_KEY = 'gsd_theme_color_v1';
+      const THEME_PRESETS = {
+        indigo:   { primary: '#4A3B8F', gradient: 'linear-gradient(145deg, #5646A1 0%, #4A3B8F 60%, #3E307A 100%)', shadow: 'rgba(74, 59, 143, 0.28)' },
+        ocean:    { primary: '#0284C7', gradient: 'linear-gradient(145deg, #0EA5E9 0%, #0284C7 60%, #0369A1 100%)', shadow: 'rgba(2, 132, 199, 0.28)' },
+        emerald:  { primary: '#059669', gradient: 'linear-gradient(145deg, #10B981 0%, #059669 60%, #047857 100%)', shadow: 'rgba(5, 150, 105, 0.28)' },
+        sunset:   { primary: '#EA580C', gradient: 'linear-gradient(145deg, #F97316 0%, #EA580C 60%, #C2410C 100%)', shadow: 'rgba(234, 88, 12, 0.28)' },
+        rose:     { primary: '#E93B77', gradient: 'linear-gradient(145deg, #F43F5E 0%, #E93B77 60%, #BE185D 100%)', shadow: 'rgba(233, 59, 119, 0.28)' },
+        midnight: { primary: '#334155', gradient: 'linear-gradient(145deg, #475569 0%, #334155 60%, #1E293B 100%)', shadow: 'rgba(30, 41, 59, 0.34)' },
+      };
+      const applyThemeColor = (key) => {
+        const preset = THEME_PRESETS[key] || THEME_PRESETS.indigo;
+        document.documentElement.style.setProperty('--hero-gradient', preset.gradient);
+        document.documentElement.style.setProperty('--hero-shadow', preset.shadow);
+        document.documentElement.style.setProperty('--accent-primary', preset.primary);
+        const swatch = document.getElementById('profile-theme-swatch');
+        if (swatch) swatch.style.background = preset.primary;
+        document.querySelectorAll('.theme-swatch-btn').forEach(b => {
+          b.classList.toggle('ring-[#1E2235]', b.dataset.themeColor === key);
+          b.classList.toggle('dark:ring-white', b.dataset.themeColor === key);
+          b.classList.toggle('ring-transparent', b.dataset.themeColor !== key);
+        });
+        // Keep "All" category chip synced with global theme color
+        const allCat = CATEGORIES.find(c => c.id === 'All');
+        if (allCat) allCat.color = preset.primary;
+        if (typeof renderCategories === 'function') renderCategories();
+      };
+      try { applyThemeColor(localStorage.getItem(THEME_COLOR_KEY) || 'indigo'); } catch (e) {}
+      document.getElementById('profile-theme-color-btn')?.addEventListener('click', () => {
+        document.getElementById('profile-theme-picker')?.classList.toggle('hidden');
+      });
+      document.querySelectorAll('.theme-swatch-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.themeColor;
+          applyThemeColor(key);
+          try { localStorage.setItem(THEME_COLOR_KEY, key); } catch (e) {}
+          showToast(`Theme set to ${btn.title}`, false);
+        });
+      });
+
+      document.getElementById('profile-clear-cache')?.addEventListener('click', () => showToast('Cache cleared', false));
+      document.getElementById('profile-clear-history')?.addEventListener('click', () => showToast('History cleared', false));
+      document.getElementById('profile-logout-btn')?.addEventListener('click', () => showToast('Logged out', false));
+    })();
+
+    function updateUpcomingIndicator() {
+      const pending = state.tasks.filter(t => !t.completed).sort((a, b) => a.date.localeCompare(b.date));
+      const dot = document.getElementById('upcoming-red-dot');
+      const bell = document.getElementById('nav-bell-icon');
+      if (dot) dot.classList.toggle('hidden', pending.length === 0);
+      if (bell) bell.classList.toggle('bell-ring', pending.length > 0);
+      return pending;
+    }
+
+    function hideUpcomingPopup() {
+      const popup = document.getElementById('upcoming-popup');
+      if (popup) popup.classList.remove('open');
+      clearTimeout(upcomingPopupTimer);
+    }
+
+    function showUpcomingPopup() {
+      const pending = updateUpcomingIndicator();
+      const popup = document.getElementById('upcoming-popup');
+      if (!popup || !pending.length) return;
+      activeUpcomingTask = pending[0];
+      const titleEl = document.getElementById('upcoming-popup-title');
+      const subEl = document.getElementById('upcoming-popup-sub');
+      if (titleEl) titleEl.textContent = activeUpcomingTask.title;
+      if (subEl) subEl.textContent = `Due ${formatDateHeading(activeUpcomingTask.date)} · Tap to open`;
+      popup.classList.add('open');
+      clearTimeout(upcomingPopupTimer);
+      upcomingPopupTimer = setTimeout(hideUpcomingPopup, 10000);
+    }
+
+    function renderAll() {
+      renderDateStrip();
+      renderCategories();
+      renderHeroProgress();
+      renderTaskList();
+      renderUpcomingView();
+      renderStatsView();
+      updateUpcomingIndicator();
+    }
+
+    document.getElementById('upcoming-popup')?.addEventListener('click', () => {
+      hideUpcomingPopup();
+      if (activeUpcomingTask) {
+        state.selectedDate = activeUpcomingTask.date;
+        saveState();
+        switchTab('alerts');
+        if (typeof openModal === 'function') openModal(activeUpcomingTask);
+      } else {
+        switchTab('alerts');
+      }
+    });
+
+    function showToast(msg, showUndo = true) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      const undoBtn = document.getElementById('btn-toast-undo');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
+      if (undoBtn) undoBtn.classList.toggle('hidden', !showUndo);
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3500);
+    }
+
+    function toggleTask(id) {
+      const task = state.tasks.find(t => t.id === id);
+      if (!task) return;
+      task.completed = !task.completed;
+      saveState();
+      renderAll();
+    }
+
+    function deleteTask(id) {
+      const index = state.tasks.findIndex(t => t.id === id);
+      if (index === -1) return;
+      const [removed] = state.tasks.splice(index, 1);
+      state.lastDeleted = { task: removed, index };
+      saveState();
+      renderAll();
+      showToast('Task deleted', true);
+    }
+
+    const taskModal = document.getElementById('task-modal');
+    function openModal(task = null) {
+      document.getElementById('modal-title').textContent = task ? 'Edit Reminder' : 'Create Reminder';
+      document.getElementById('task-id').value = task ? task.id : '';
+      document.getElementById('task-title-input').value = task ? task.title : '';
+      document.getElementById('task-notes-input').value = task ? (task.notes || '') : '';
+      document.getElementById('task-category-input').value = task ? task.category : 'Work';
+      document.getElementById('task-priority-input').value = task ? task.priority : 'Medium';
+      document.getElementById('task-date-input').value = task ? task.date : state.selectedDate;
+      document.getElementById('btn-modal-delete').classList.toggle('hidden', !task);
+      taskModal.classList.add('open');
+    }
+
+    function closeModal() {
+      taskModal.classList.remove('open');
+    }
+
+    function openTaskPreview(task) {
+      const cat = getCategoryMeta(task.category);
+      const iconEl = document.getElementById('preview-cat-icon');
+      iconEl.className = `w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${cat.bg}`;
+      iconEl.style.color = cat.color;
+      iconEl.innerHTML = getIconSvg(cat.icon, 'w-5 h-5');
+      document.getElementById('preview-category').textContent = task.category;
+      document.getElementById('preview-priority').textContent = task.priority;
+      document.getElementById('preview-date').textContent = formatDateHeading(task.date);
+      document.getElementById('preview-title').textContent = task.title;
+      document.getElementById('preview-notes').textContent = task.notes || 'No additional notes.';
+      document.getElementById('preview-status').textContent = task.completed ? 'Completed' : 'Pending';
+      document.getElementById('task-preview-modal').classList.add('open');
+    }
+
+    document.getElementById('btn-fab-add').addEventListener('click', () => openModal());
+    document.getElementById('btn-empty-add').addEventListener('click', () => openModal());
+    document.getElementById('btn-modal-close').addEventListener('click', closeModal);
+    taskModal.addEventListener('click', e => { if (e.target === taskModal) closeModal(); });
+    document.getElementById('task-preview-modal').addEventListener('click', () => {
+      document.getElementById('task-preview-modal').classList.remove('open');
+    });
+
+    document.getElementById('task-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('task-id').value;
+      const payload = {
+        title: document.getElementById('task-title-input').value.trim(),
+        notes: document.getElementById('task-notes-input').value.trim(),
+        category: document.getElementById('task-category-input').value,
+        priority: document.getElementById('task-priority-input').value,
+        date: document.getElementById('task-date-input').value || state.selectedDate,
+      };
+      if (!payload.title) return;
+      if (id) {
+        const existing = state.tasks.find(t => t.id === id);
+        if (existing) Object.assign(existing, payload);
+      } else {
+        state.tasks.unshift({ id: `t_${Date.now()}`, ...payload, completed: false });
+      }
+      saveState();
+      renderAll();
+      closeModal();
+      showToast(id ? 'Task updated' : 'Task added', false);
+    });
+
+    document.getElementById('btn-modal-delete').addEventListener('click', () => {
+      const id = document.getElementById('task-id').value; closeModal(); if (id) deleteTask(id);
+    });
+    document.getElementById('btn-toast-undo').addEventListener('click', () => {
+      if (!state.lastDeleted) return;
+      state.tasks.splice(state.lastDeleted.index, 0, state.lastDeleted.task);
+      state.lastDeleted = null; saveState(); renderAll();
+      document.getElementById('toast').classList.add('hidden');
+    });
+
+    document.getElementById('btn-open-calendar').addEventListener('click', openCalendarModal);
+    document.getElementById('header-date').addEventListener('click', openCalendarModal);
+    document.getElementById('cal-prev-month').addEventListener('click', () => { calViewMonth--; if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; } renderCalendarModal(); });
+    document.getElementById('cal-next-month').addEventListener('click', () => { calViewMonth++; if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; } renderCalendarModal(); });
+    document.getElementById('cal-btn-today').addEventListener('click', () => { state.selectedDate = TODAY_KEY; saveState(); renderAll(); closeCalendarModal(); });
+    document.getElementById('cal-btn-close').addEventListener('click', closeCalendarModal);
+
+    const searchInput = document.getElementById('search-input');
+    const searchClear = document.getElementById('btn-search-clear');
+    const searchBarWrap = document.getElementById('search-bar-wrap');
+    document.getElementById('btn-search-toggle').addEventListener('click', () => {
+      const opening = searchBarWrap.classList.contains('hidden');
+      searchBarWrap.classList.toggle('hidden', !opening);
+      if (opening) searchInput.focus();
+    });
+    searchInput.addEventListener('input', e => {
+      state.searchQuery = e.target.value;
+      searchClear.classList.toggle('hidden', !state.searchQuery);
+      renderTaskList();
+    });
+    searchClear.addEventListener('click', () => { searchInput.value = ''; state.searchQuery = ''; searchClear.classList.add('hidden'); renderTaskList(); });
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['home', 'alerts', 'stats', 'widgets'].forEach(t => {
+        const el = document.getElementById(`view-${t}`);
+        if (!el) return;
+        const isActive = t === tab;
+        el.classList.toggle('hidden', !isActive);
+        if (isActive) {
+          el.classList.remove('view-enter');
+          void el.offsetWidth;
+          el.classList.add('view-enter');
+        }
+      });
+      document.getElementById('btn-fab-add')?.classList.toggle('hidden', tab === 'widgets');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('text-white', b.dataset.tab === tab);
+        b.classList.toggle('text-white/50', b.dataset.tab !== tab);
+      });
+      renderAll();
+    }
+
+    const menuOverlay = document.getElementById('menu-overlay');
+    const openMenu = () => menuOverlay.classList.add('open');
+    const closeMenu = () => menuOverlay.classList.remove('open');
+    document.getElementById('btn-menu-close').addEventListener('click', closeMenu);
+    menuOverlay.addEventListener('click', e => { if (e.target === menuOverlay) closeMenu(); });
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => {
+      b.classList.remove('wiggle');
+      void b.offsetWidth;
+      b.classList.add('wiggle');
+      b.dataset.tab === 'widgets' ? openMenu() : switchTab(b.dataset.tab);
+    }));
+    document.querySelectorAll('[data-widget-back]').forEach(b => b.addEventListener('click', () => switchTab('home')));
+    document.getElementById('card-pending-stat')?.addEventListener('click', () => switchTab('alerts'));
+    document.querySelectorAll('.menu-widget-btn').forEach(b => b.addEventListener('click', () => {
+      closeMenu(); switchTab('widgets');
+      document.querySelectorAll('.widget-panel').forEach(p => {
+        const show = p.id === `widget-${b.dataset.openWidget}`;
+        p.classList.toggle('hidden', !show);
+        if (show) {
+          p.classList.remove('view-enter');
+          void p.offsetWidth;
+          p.classList.add('view-enter');
+        }
+      });
+    }));
+
+    document.getElementById('btn-clear-completed').addEventListener('click', () => {
+      const before = state.tasks.length;
+      state.tasks = state.tasks.filter(t => !(t.date === state.selectedDate && t.completed));
+      if (state.tasks.length < before) { saveState(); renderAll(); showToast('Cleared completed tasks', false); }
+    });
+    document.getElementById('btn-theme-toggle').addEventListener('click', () => { applyTheme(state.theme === 'dark' ? 'light' : 'dark'); saveState(); });
+
+    function initWidgets() {
+      // Request notification permission politely on first user interaction
+      const requestNotifPerm = () => {
+        try {
+          if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission().catch(() => {});
+          }
+        } catch (e) {}
+      };
+      const sendBgNotification = (title, body) => {
+        try {
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification(title, { body });
+          }
+        } catch (e) {}
+      };
+
+      // Pomodoro (wall-clock accurate even when minimized/backgrounded)
+      let pomoInt = null, pomoMode = 'focus', pomoDur = { focus: 25, short: 5, long: 15 }, pomoBase = 1500, pomoSecs = 1500, pomoEndAt = null;
+      const ring = document.getElementById('pomo-ring'), disp = document.getElementById('pomo-display'), startLbl = document.getElementById('pomo-start');
+      const updPomo = () => {
+        const formatted = `${String(Math.floor(pomoSecs / 60)).padStart(2, '0')}:${String(pomoSecs % 60).padStart(2, '0')}`;
+        if (disp) disp.textContent = formatted;
+        if (ring) ring.style.strokeDashoffset = `${818 * (1 - (pomoBase ? pomoSecs / pomoBase : 0))}`;
+        if (pomoEndAt) document.title = `${formatted} · GSD`;
+        else document.title = 'Get Shit Done (GSD)';
+      };
+      const syncPomo = () => {
+        if (!pomoEndAt) return;
+        const left = Math.max(0, Math.ceil((pomoEndAt - Date.now()) / 1000));
+        pomoSecs = left;
+        updPomo();
+        if (left <= 0) {
+          clearInterval(pomoInt);
+          pomoInt = null;
+          pomoEndAt = null;
+          if (startLbl) startLbl.textContent = 'RESTART';
+          updPomo();
+          showToast('Session complete!');
+          sendBgNotification('Pomodoro Complete', 'Your focus session has finished.');
+        }
+      };
+      document.querySelectorAll('.pomo-mode').forEach(btn => btn.addEventListener('click', () => {
+        clearInterval(pomoInt); pomoInt = null; pomoEndAt = null; if (startLbl) startLbl.textContent = 'START';
+        pomoMode = btn.dataset.mode; pomoBase = (pomoDur[pomoMode] || Number(btn.dataset.mins)) * 60; pomoSecs = pomoBase; updPomo();
+        document.querySelectorAll('.pomo-mode').forEach(b => { b.classList.toggle('active', b === btn); b.classList.toggle('text-slate-500', b !== btn); });
+      }));
+      document.getElementById('pomo-dial-btn')?.addEventListener('click', () => {
+        requestNotifPerm();
+        if (pomoInt) {
+          syncPomo();
+          clearInterval(pomoInt); pomoInt = null; pomoEndAt = null; if (startLbl) startLbl.textContent = 'START';
+          updPomo();
+        } else {
+          if (pomoSecs <= 0) pomoSecs = pomoBase;
+          pomoEndAt = Date.now() + pomoSecs * 1000;
+          if (startLbl) startLbl.textContent = 'PAUSE';
+          updPomo();
+          pomoInt = setInterval(syncPomo, 500);
+        }
+      });
+      document.getElementById('pomo-settings-toggle')?.addEventListener('click', () => document.getElementById('pomo-settings')?.classList.toggle('hidden'));
+      ['focus', 'short', 'long'].forEach(m => {
+        document.getElementById(`pomo-dur-${m}`)?.addEventListener('change', e => {
+          const val = Math.max(1, Math.min(120, Number(e.target.value) || pomoDur[m]));
+          pomoDur[m] = val; e.target.value = val;
+          if (pomoMode === m && !pomoInt) { pomoBase = val * 60; pomoSecs = pomoBase; updPomo(); }
+        });
+      });
+      document.getElementById('pomo-exit-btn')?.addEventListener('click', () => { clearInterval(pomoInt); pomoInt = null; pomoEndAt = null; updPomo(); switchTab('home'); });
+      updPomo();
+
+      // Re-sync clock, Pomodoro & alarms immediately when returning from minimized/background state
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          updateClock();
+          syncPomo();
+        }
+      });
+
+      // Scratchpad
+      const SCRATCH_KEY = 'gsd_scratchpad_v1';
+      const scEl = document.getElementById('scratchpad-text');
+      if (scEl) {
+        try { scEl.value = localStorage.getItem(SCRATCH_KEY) || ''; } catch (e) {}
+        scEl.addEventListener('input', () => { try { localStorage.setItem(SCRATCH_KEY, scEl.value); } catch (e) {} });
+      }
+      document.getElementById('scratch-copy')?.addEventListener('click', () => { if (!scEl) return; scEl.select(); document.execCommand('copy'); showToast('Copied'); });
+      document.getElementById('scratch-clear')?.addEventListener('click', () => { if (scEl) scEl.value = ''; try { localStorage.setItem(SCRATCH_KEY, ''); } catch (e) {} });
+      document.getElementById('scratch-exit-btn')?.addEventListener('click', () => switchTab('home'));
+
+      // Link Drawer
+      const LINK_KEY = 'gsd_links_v1';
+      let savedLinks = [];
+      try { savedLinks = JSON.parse(localStorage.getItem(LINK_KEY) || '[]'); } catch (e) {}
+      const linkListEl = document.getElementById('link-list');
+      const saveLinks = () => { try { localStorage.setItem(LINK_KEY, JSON.stringify(savedLinks)); } catch (e) {} };
+      const renderLinks = () => {
+        if (!linkListEl) return;
+        if (!savedLinks.length) {
+          linkListEl.innerHTML = `<p class="text-xs text-center text-slate-400 py-6">No saved links yet.</p>`;
+          return;
+        }
+        linkListEl.innerHTML = savedLinks.map((l, i) => `
+          <div class="light-card px-3.5 py-3 flex items-center justify-between gap-2">
+            <a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-0">
+              <p class="text-sm font-semibold text-[#4A3B8F] dark:text-indigo-300 truncate">${escapeHtml(l.title)}</p>
+              <p class="text-[11px] text-slate-400 truncate">${escapeHtml(l.url)}</p>
+            </a>
+            <button type="button" data-del-link="${i}" title="Remove link" class="text-slate-400 hover:text-[#E93B77] p-1">✕</button>
+          </div>
+        `).join('');
+        linkListEl.querySelectorAll('[data-del-link]').forEach(b => b.addEventListener('click', () => {
+          savedLinks.splice(Number(b.dataset.delLink), 1);
+          saveLinks(); renderLinks();
+        }));
+      };
+      document.getElementById('link-form')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const titleEl = document.getElementById('link-title-input');
+        const urlEl = document.getElementById('link-url-input');
+        const title = titleEl?.value.trim();
+        const url = urlEl?.value.trim();
+        if (!title || !url) return;
+        savedLinks.unshift({ title, url });
+        saveLinks(); e.target.reset(); renderLinks(); showToast('Link saved', false);
+      });
+      renderLinks();
+
+      // Reminders Alarm
+      const REM_KEY = 'gsd_reminders_v1';
+      let reminders = [];
+      try { reminders = JSON.parse(localStorage.getItem(REM_KEY) || '[]'); } catch (e) {}
+      const remDate = document.getElementById('rem-date'), remList = document.getElementById('reminder-list'), remClock = document.getElementById('rem-live-clock');
+      if (remDate) remDate.value = TODAY_KEY;
+      let alarmInt = null, audioCtx = null;
+      const playBeep = () => {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+          osc.type = 'sine'; osc.frequency.value = 880; g.gain.value = 0.2;
+          osc.connect(g); g.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.18);
+        } catch (e) {}
+      };
+      document.getElementById('btn-alarm-stop')?.addEventListener('click', () => { clearInterval(alarmInt); document.getElementById('alarm-modal')?.classList.remove('open'); });
+      const renderRem = () => {
+        if (!remList) return;
+        remList.innerHTML = reminders.length ? reminders.map((r, i) => `
+          <div class="light-card p-3 flex items-center justify-between">
+            <div><p class="text-sm font-semibold">${escapeHtml(r.title)}</p><p class="text-[11px] text-[#E93B77] font-medium">${escapeHtml(r.date)} · ${escapeHtml(r.time)}</p></div>
+            <button data-del-rem="${i}" class="text-slate-400 hover:text-[#E93B77] p-1">✕</button>
+          </div>`).join('') : `<p class="text-xs text-center text-slate-400 py-4">No reminders set.</p>`;
+        remList.querySelectorAll('[data-del-rem]').forEach(b => b.addEventListener('click', () => { reminders.splice(Number(b.dataset.delRem), 1); localStorage.setItem(REM_KEY, JSON.stringify(reminders)); renderRem(); }));
+      };
+      document.getElementById('reminder-form')?.addEventListener('submit', e => {
+        e.preventDefault();
+        requestNotifPerm();
+        reminders.unshift({ title: document.getElementById('rem-title')?.value.trim() || 'Reminder', date: remDate?.value || TODAY_KEY, time: document.getElementById('rem-time')?.value || '09:00', rang: false });
+        localStorage.setItem(REM_KEY, JSON.stringify(reminders)); e.target.reset(); if (remDate) remDate.value = TODAY_KEY; renderRem(); showToast('Alarm set');
+      });
+      setInterval(() => {
+        const now = new Date(), cd = toDateKey(now), hh = String(now.getHours()).padStart(2, '0'), mm = String(now.getMinutes()).padStart(2, '0'), ss = String(now.getSeconds()).padStart(2, '0');
+        if (remClock) remClock.textContent = `${hh}:${mm}:${ss}`;
+        reminders.forEach(r => {
+          if (!r.rang && r.date === cd && r.time === `${hh}:${mm}`) {
+            r.rang = true; localStorage.setItem(REM_KEY, JSON.stringify(reminders));
+            const alarmTitle = document.getElementById('alarm-title');
+            const alarmDt = document.getElementById('alarm-datetime');
+            if (alarmTitle) alarmTitle.textContent = r.title;
+            if (alarmDt) alarmDt.textContent = `${r.date} · ${r.time}`;
+            document.getElementById('alarm-modal')?.classList.add('open');
+            sendBgNotification('Alarm Reminder', `${r.title} (${r.time})`);
+            playBeep(); clearInterval(alarmInt); alarmInt = setInterval(playBeep, 1200);
+          }
+        });
+      }, 1000);
+      renderRem();
+
+      // Calculator
+      let calcInput = '';
+      const cDisp = document.getElementById('calc-display'), cExpr = document.getElementById('calc-expr');
+      document.querySelectorAll('.calc-btn').forEach(btn => btn.addEventListener('click', () => {
+        const v = btn.dataset.calc;
+        if (v === 'C') { calcInput = ''; if (cExpr) cExpr.textContent = ''; if (cDisp) cDisp.textContent = '0'; }
+        else if (v === 'DEL') { calcInput = calcInput.slice(0, -1); if (cDisp) cDisp.textContent = calcInput || '0'; }
+        else if (v === '=') { try { const safe = calcInput.replace(/[^0-9+\-*/.()]/g, ''); const r = Function('"use strict";return (' + safe + ')')(); if (cExpr) cExpr.textContent = `${calcInput} =`; calcInput = String(+r.toFixed(8)); if (cDisp) cDisp.textContent = calcInput; } catch (e) { if (cDisp) cDisp.textContent = 'Error'; calcInput = ''; } }
+        else { calcInput += v; if (cDisp) cDisp.textContent = calcInput; }
+      }));
+
+      // Grocery List
+      const GROCERY_KEY = 'gsd_grocery_v1';
+      let groceries = [];
+      try { groceries = JSON.parse(localStorage.getItem(GROCERY_KEY) || '[]'); } catch (e) {}
+      const groceryListEl = document.getElementById('grocery-list');
+      const saveGroceries = () => { try { localStorage.setItem(GROCERY_KEY, JSON.stringify(groceries)); } catch (e) {} };
+      const renderGroceries = () => {
+        if (!groceryListEl) return;
+        if (!groceries.length) {
+          groceryListEl.innerHTML = `<p class="text-xs text-center text-slate-400 py-6">Your grocery list is empty.</p>`;
+          return;
+        }
+        groceryListEl.innerHTML = groceries.map((g, i) => `
+          <div class="light-card px-3.5 py-2.5 flex items-center gap-3">
+            <button type="button" data-toggle-groc="${i}" title="${g.done ? 'Uncheck' : 'Check off'}"
+              class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition active:scale-90 ${g.done ? 'bg-[#37C5C8] text-white' : 'border border-slate-300 dark:border-white/25'}">
+              ${g.done ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : ''}
+            </button>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-semibold truncate ${g.done ? 'line-through text-slate-400' : 'text-[#1E2235] dark:text-white'}">${escapeHtml(g.name)}</p>
+            </div>
+            ${g.qty ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#4A3B8F]/10 text-[#4A3B8F] dark:text-indigo-300 shrink-0">${escapeHtml(g.qty)}</span>` : ''}
+            <button type="button" data-del-groc="${i}" title="Remove item" class="text-slate-400 hover:text-[#E93B77] p-1">✕</button>
+          </div>
+        `).join('');
+        groceryListEl.querySelectorAll('[data-toggle-groc]').forEach(b => b.addEventListener('click', () => {
+          const idx = Number(b.dataset.toggleGroc);
+          groceries[idx].done = !groceries[idx].done;
+          saveGroceries(); renderGroceries();
+        }));
+        groceryListEl.querySelectorAll('[data-del-groc]').forEach(b => b.addEventListener('click', () => {
+          groceries.splice(Number(b.dataset.delGroc), 1);
+          saveGroceries(); renderGroceries();
+        }));
+      };
+      document.getElementById('grocery-form')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const nameEl = document.getElementById('grocery-item-input');
+        const qtyEl = document.getElementById('grocery-qty-input');
+        const name = nameEl?.value.trim();
+        if (!name) return;
+        groceries.unshift({ name, qty: qtyEl?.value.trim() || '', done: false });
+        saveGroceries(); e.target.reset(); nameEl?.focus(); renderGroceries();
+      });
+      document.getElementById('grocery-clear-checked')?.addEventListener('click', () => {
+        groceries = groceries.filter(g => !g.done);
+        saveGroceries(); renderGroceries();
+      });
+      renderGroceries();
+    }
+
+    window.addEventListener('load', () => {
+      loadState(); initWidgets(); updateClock(); setInterval(updateClock, 1000); renderAll();
+      setTimeout(showUpcomingPopup, 600);
+
+      // Live Online/Offline status indicator
+      const updateNetStatus = () => {
+        const online = navigator.onLine;
+        const badge = document.getElementById('net-status');
+        const dot = document.getElementById('net-dot');
+        const label = document.getElementById('net-label');
+        if (label) label.textContent = online ? 'Online' : 'Offline';
+        if (dot) dot.className = `w-1.5 h-1.5 rounded-full ${online ? 'bg-[#37C5C8]' : 'bg-[#E93B77]'}`;
+        if (badge) badge.className = `inline-flex items-center gap-1.5 text-[10px] font-semibold px-2.5 py-1 rounded-full shrink-0 ${online ? 'text-[#37C5C8] bg-[#37C5C8]/12' : 'text-[#E93B77] bg-[#E93B77]/12'}`;
+      };
+      window.addEventListener('online', updateNetStatus);
+      window.addEventListener('offline', updateNetStatus);
+      updateNetStatus();
+
+      // Enable drag-to-scroll & wheel horizontal scrolling on calendar & category sliders
+      document.querySelectorAll('.scroll-strip').forEach(strip => {
+        let isDown = false, startX = 0, scrollLeft = 0, moved = false;
+
+        strip.addEventListener('mousedown', e => {
+          isDown = true; moved = false;
+          startX = e.pageX - strip.offsetLeft;
+          scrollLeft = strip.scrollLeft;
+          strip.classList.add('dragging');
+        });
+        window.addEventListener('mouseup', () => {
+          isDown = false;
+          strip.classList.remove('dragging');
+        });
+        strip.addEventListener('mousemove', e => {
+          if (!isDown) return;
+          const x = e.pageX - strip.offsetLeft;
+          const walk = x - startX;
+          if (Math.abs(walk) > 4) moved = true;
+          if (moved) {
+            e.preventDefault();
+            strip.scrollLeft = scrollLeft - walk;
+          }
+        });
+        strip.addEventListener('click', e => {
+          if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; }
+        }, true);
+        strip.addEventListener('wheel', e => {
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            e.preventDefault();
+            strip.scrollLeft += e.deltaY;
+          }
+        }, { passive: false });
+      });
+    });
+  </script>
+</body>
+</html>
